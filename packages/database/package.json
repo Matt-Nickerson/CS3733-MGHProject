@@ -37,7 +37,9 @@
         "prettier": "*",
         "prettier-config-custom": "*",
         "prisma": "^6.6.0",
-        "ts-config-custom": "*"
+        "ts-config-custom": "*",
+        "zod": "^3.24.3",
+        "zod-prisma-types": "^3.2.4"
     },
     "dependencies": {
         "@prisma/client": "^6.6.0",
