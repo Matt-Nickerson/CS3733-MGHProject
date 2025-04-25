@@ -1,7 +1,7 @@
 import { initTRPC, TRPCError } from "@trpc/server";
 import PrismaClient from "../bin/prisma-client";
 import { z } from "zod";
-import {userSchema} from "../../../../share/Schemas.ts";
+import {userSchema} from "common/src/Schemas.ts";
 
 export const t = initTRPC.create();
 export const loginRouter = t.router({

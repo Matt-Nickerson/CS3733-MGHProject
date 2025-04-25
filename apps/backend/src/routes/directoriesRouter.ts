@@ -2,7 +2,7 @@ import { initTRPC } from "@trpc/server";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import PrismaClient from "../bin/prisma-client";
-import {departmentSchema, locationSchema} from "../../../../share/Schemas.ts";
+import {departmentSchema, locationSchema} from "common/src/Schemas.ts";
 
 const t = initTRPC.create();
 

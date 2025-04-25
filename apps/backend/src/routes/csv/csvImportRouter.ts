@@ -3,7 +3,7 @@ import { z } from "zod";
 import { parse } from "papaparse";
 import PrismaClient from "../../bin/prisma-client.ts";
 import { nodeType } from "database";
-import {csvSchema} from "../../../../../share/Schemas.ts";
+import {csvSchema} from "common/src/Schemas.ts";
 
 const t = initTRPC.create();
 

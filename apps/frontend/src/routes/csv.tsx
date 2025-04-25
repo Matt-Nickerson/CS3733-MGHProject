@@ -6,7 +6,7 @@ import Papa from 'papaparse';
 import { z } from 'zod';
 import { useTRPC } from '../database/trpc.ts';
 import { useMutation } from '@tanstack/react-query';
-import {csvSchema} from "../../../../share/Schemas.ts";
+import {csvSchema} from "common/src/Schemas.ts";
 
 // Define nodeType enum to match Prisma schema
 const nodeTypeEnum = z.enum([

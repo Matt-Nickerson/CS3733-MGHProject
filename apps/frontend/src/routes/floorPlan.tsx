@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 
 
 
-import {pNodeDTO} from "../../../../share/types.ts";
+import {pNodeDTO} from "common/src/types.ts";
 
 type formType = {
     location: string;

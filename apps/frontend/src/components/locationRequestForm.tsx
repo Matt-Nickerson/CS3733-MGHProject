@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { useTRPC } from '../database/trpc.ts';
-import {pNodeDTO} from "../../../../share/types.ts";
+import {pNodeDTO} from "common/src/types.ts";
 
 const buildings = ["22 Patriot Place" ,"20 Patriot Place", "Chestnut Hill Medical Center", "Faulkner Hospital"];
 

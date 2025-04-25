@@ -3,7 +3,7 @@ import { initTRPC, TRPCError } from "@trpc/server";
 import { BFS } from "../../algos/BFS.ts";
 import { SearchSystem } from "../../algos/SearchSystem.ts";
 
-import { pNodeDTO } from "../../../../../share/types.ts";
+import { pNodeDTO } from "common/src/types.ts";
 import PrismaClient from "../../bin/prisma-client.ts";
 import { DFS } from "../../algos/DFS.ts";
 
