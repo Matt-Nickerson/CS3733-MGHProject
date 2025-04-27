@@ -1,17 +1,18 @@
 // This is your Prisma schema file, learn more about it in the docs: https://pris.ly/d/prisma-schema
 
 generator client {
-  provider   = "prisma-client-js"
-  output     = "../.prisma/client"
-  engineType = "binary"
+  provider        = "prisma-client-js"
+  output         = "../.prisma/client"
+  engineType     = "binary"
+  previewFeatures = ["postgresqlExtensions"]
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("POSTGRES_URL")
+  provider   = "postgresql"
+  url        = env("POSTGRES_URL")
+  extensions = [pgvector(map: "vector", schema: "extensions")]
 }
 
-// Example table used in the express router example
 enum Status {
   NOTASSIGNED
   ASSIGNED
@@ -153,6 +154,12 @@ model Department {
   name               String
   description        String?
   phoneNumber        String
+  richDescription    String?              // Cleaned, comprehensive description
+  missionStatement   String?              // Department's mission if available
+  servicesOffered    String[]?            // Array of services mentioned
+  researchAreas      String?              // Research information
+  specialties        String[]?            // List of specialties
+  embedding          Unsupported("vector(384)")? // For BAAI/bge-small-en-v1.5 embeddings
   DepartmentServices DepartmentServices[]
   Location           Location[]
 }
@@ -160,6 +167,10 @@ model Department {
 model Service {
   id                 Int                  @id @default(autoincrement())
   name               String
+  richDescription    String?              // Cleaned, comprehensive description
+  treatmentTypes     String[]?            // Types of treatments offered
+  conditions         String[]?            // Conditions treated
+  embedding          Unsupported("vector(384)")? // For BAAI/bge-small-en-v1.5 embeddings
   DepartmentServices DepartmentServices[]
 }
 
