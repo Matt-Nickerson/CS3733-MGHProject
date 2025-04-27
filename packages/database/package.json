@@ -24,10 +24,12 @@
         "studio": "dotenv -e ${PROJECT_CWD}/.env prisma studio",
         "studio:wpi": "dotenv -e ${PROJECT_CWD}/.env.wpi prisma studio",
         "studio:prod": "dotenv -e ${PROJECT_CWD}/.env.prod prisma studio",
-        "seed": "dotenv -e ${PROJECT_CWD}/.env prisma db seed"
+        "seed": "dotenv -e ${PROJECT_CWD}/.env prisma db seed",
+        "import-cleaned-data": "ts-node import_cleaned_data.ts",
+        "seed-and-import": "npm run seed && npm run import-cleaned-data"
     },
     "prisma": {
-        "seed": "ts-node --compiler-options {\"module\":\"CommonJS\"} seed.ts"
+        "seed": "ts-node --compiler-options {\"module\":\"CommonJS\"} seed.ts && ts-node --compiler-options {\"module\":\"CommonJS\"} import_cleaned_data.ts"
     },
     "devDependencies": {
         "@types/node": "^22.14.1",
