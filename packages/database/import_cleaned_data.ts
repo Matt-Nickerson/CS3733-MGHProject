@@ -1,25 +1,17 @@
-import { PrismaClient } from '@prisma/client';
-import fs from 'fs/promises';
-import path from 'path';
+import { PrismaClient } from './.prisma/client';
+import { readFile } from 'fs/promises';
+import { join } from 'path';
 
 const prisma = new PrismaClient();
 
 interface CleanedDepartment {
     name: string;
-    description?: string;
-    phoneNumber?: string;
     richDescription?: string;
-    missionStatement?: string;
-    servicesOffered?: string[];
-    researchAreas?: string;
-    specialties?: string[];
 }
 
 interface CleanedService {
     name: string;
     richDescription?: string;
-    treatmentTypes?: string[];
-    conditions?: string[];
 }
 
 async function loadCleanedData(): Promise<{
@@ -27,20 +19,11 @@ async function loadCleanedData(): Promise<{
     services: CleanedService[];
 }> {
     try {
-        const cleanedDataPath = path.join(
-            __dirname,
-            '..',
-            '..',
-            'apps',
-            'backend',
-            'src',
-            'vector_search',
-            'cleaned_data'
-        );
+        const cleanedDataPath = 'C:/Users/madha/SoftwareEngineering/team-g/apps/backend/src/vector_search/cleaned_data';
 
         const [departmentsData, servicesData] = await Promise.all([
-            fs.readFile(path.join(cleanedDataPath, 'cleaned_departments.json'), 'utf-8'),
-            fs.readFile(path.join(cleanedDataPath, 'cleaned_services.json'), 'utf-8')
+            readFile(join(cleanedDataPath, 'cleaned_departments.json'), 'utf-8'),
+            readFile(join(cleanedDataPath, 'cleaned_services.json'), 'utf-8')
         ]);
 
         return {
@@ -53,91 +36,151 @@ async function loadCleanedData(): Promise<{
     }
 }
 
-async function importCleanedData() {
+// Helper function to find the best match for a department name
+function findBestMatch(target: string, candidates: string[]): string | null {
+    const normalizedTarget = target.toLowerCase().trim();
+    const normalizedCandidates = candidates.map(c => c.toLowerCase().trim());
+    
+    // First try exact match
+    const exactMatch = normalizedCandidates.find(c => c === normalizedTarget);
+    if (exactMatch) {
+        return candidates[normalizedCandidates.indexOf(exactMatch)];
+    }
+    
+    // Then try contains match
+    const containsMatch = normalizedCandidates.find(c => 
+        c.includes(normalizedTarget) || normalizedTarget.includes(c)
+    );
+    if (containsMatch) {
+        return candidates[normalizedCandidates.indexOf(containsMatch)];
+    }
+    
+    return null;
+}
+
+export async function importCleanedData() {
     try {
         console.log('Starting import of cleaned data...');
 
         // Load cleaned data
         const { departments, services } = await loadCleanedData();
 
-        // Import services first (since departments reference them)
-        console.log('Importing services...');
-        const importedServices = await Promise.all(
-            services.map(async (service) => {
-                return prisma.service.create({
-                    data: {
-                        name: service.name,
-                        richDescription: service.richDescription,
-                        treatmentTypes: service.treatmentTypes || [],
-                        conditions: service.conditions || []
-                    }
-                });
-            })
-        );
-        console.log(`Imported ${importedServices.length} services`);
+        // Get all existing departments and services
+        const existingDepartments = await prisma.department.findMany();
+        const existingServices = await prisma.service.findMany();
 
-        // Import departments
-        console.log('Importing departments...');
-        const importedDepartments = await Promise.all(
-            departments.map(async (dept) => {
-                return prisma.department.create({
-                    data: {
-                        name: dept.name,
-                        description: dept.description,
-                        phoneNumber: dept.phoneNumber || '',
-                        richDescription: dept.richDescription,
-                        missionStatement: dept.missionStatement,
-                        servicesOffered: dept.servicesOffered || [],
-                        researchAreas: dept.researchAreas,
-                        specialties: dept.specialties || []
-                    }
-                });
-            })
-        );
-        console.log(`Imported ${importedDepartments.length} departments`);
+        // Track matched and unmatched departments
+        const matchedDepartments = new Set<string>();
+        const unmatchedDepartments = new Set<string>();
+        const unmatchedDatabaseDepartments = new Set<string>();
 
-        // Create department-service relationships
-        console.log('Creating department-service relationships...');
-        const departmentServices = [];
-        
+        // Update departments with rich descriptions
+        console.log('Updating departments with rich descriptions...');
         for (const dept of departments) {
-            if (!dept.servicesOffered) continue;
+            const bestMatch = findBestMatch(dept.name, existingDepartments.map(d => d.name));
             
-            const department = importedDepartments.find(d => d.name === dept.name);
-            if (!department) continue;
-
-            for (const serviceName of dept.servicesOffered) {
-                const service = importedServices.find(s => s.name === serviceName);
-                if (service) {
-                    departmentServices.push({
-                        departmentID: department.id,
-                        serviceID: service.id
+            if (bestMatch) {
+                const existingDept = existingDepartments.find(d => d.name === bestMatch);
+                if (existingDept) {
+                    await prisma.department.update({
+                        where: { id: existingDept.id },
+                        data: { richDescription: dept.richDescription }
                     });
+                    matchedDepartments.add(existingDept.name);
                 }
+            } else {
+                unmatchedDepartments.add(dept.name);
             }
         }
 
-        if (departmentServices.length > 0) {
-            await prisma.departmentServices.createMany({
-                data: departmentServices,
-                skipDuplicates: true
-            });
-            console.log(`Created ${departmentServices.length} department-service relationships`);
+        // Find departments in database that weren't matched
+        for (const dbDept of existingDepartments) {
+            if (!matchedDepartments.has(dbDept.name)) {
+                unmatchedDatabaseDepartments.add(dbDept.name);
+            }
         }
 
-        console.log('Import of cleaned data completed successfully!');
+        // Track matched and unmatched services
+        const matchedServices = new Set<string>();
+        const unmatchedServices = new Set<string>();
+        const unmatchedDatabaseServices = new Set<string>();
+
+        // Update services with rich descriptions
+        console.log('Updating services with rich descriptions...');
+        for (const service of services) {
+            const bestMatch = findBestMatch(service.name, existingServices.map(s => s.name));
+            
+            if (bestMatch) {
+                const existingService = existingServices.find(s => s.name === bestMatch);
+                if (existingService) {
+                    await prisma.service.update({
+                        where: { id: existingService.id },
+                        data: { richDescription: service.richDescription }
+                    });
+                    matchedServices.add(existingService.name);
+                }
+            } else {
+                unmatchedServices.add(service.name);
+            }
+        }
+
+        // Find services in database that weren't matched
+        for (const dbService of existingServices) {
+            if (!matchedServices.has(dbService.name)) {
+                unmatchedDatabaseServices.add(dbService.name);
+            }
+        }
+
+        // Report results
+        console.log('\nImport Results:');
+        console.log('\nDepartments:');
+        console.log(`Total departments in database: ${existingDepartments.length}`);
+        console.log(`Matched departments: ${matchedDepartments.size}`);
+        console.log(`Unmatched departments in cleaned data: ${unmatchedDepartments.size}`);
+        console.log(`Unmatched departments in database: ${unmatchedDatabaseDepartments.size}`);
+        
+        if (unmatchedDepartments.size > 0) {
+            console.log('\nUnmatched departments in cleaned data:');
+            unmatchedDepartments.forEach(dept => console.log(`- ${dept}`));
+        }
+
+        if (unmatchedDatabaseDepartments.size > 0) {
+            console.log('\nUnmatched departments in database:');
+            unmatchedDatabaseDepartments.forEach(dept => console.log(`- ${dept}`));
+        }
+
+        console.log('\nServices:');
+        console.log(`Total services in database: ${existingServices.length}`);
+        console.log(`Matched services: ${matchedServices.size}`);
+        console.log(`Unmatched services in cleaned data: ${unmatchedServices.size}`);
+        console.log(`Unmatched services in database: ${unmatchedDatabaseServices.size}`);
+        
+        if (unmatchedServices.size > 0) {
+            console.log('\nUnmatched services in cleaned data:');
+            unmatchedServices.forEach(service => console.log(`- ${service}`));
+        }
+
+        if (unmatchedDatabaseServices.size > 0) {
+            console.log('\nUnmatched services in database:');
+            unmatchedDatabaseServices.forEach(service => console.log(`- ${service}`));
+        }
+
+        console.log('\nImport of cleaned data completed successfully!');
     } catch (error) {
         console.error('Error during import:', error);
         throw error;
     }
 }
 
-// Run the import
-importCleanedData()
-    .catch((e) => {
-        console.error('Import failed:', e);
-        process.exit(1);
-    })
-    .finally(async () => {
-        await prisma.$disconnect();
-    }); 
+// Run only if executed directly
+if (require.main === module) {
+    importCleanedData()
+        .catch((e) => {
+            console.error('Import failed:', e);
+            process.exit(1);
+        })
+        .finally(async () => {
+            await prisma.$disconnect();
+            process.exit(0); // Explicitly exit after completion
+        });
+} 

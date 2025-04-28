@@ -1,0 +1,62 @@
+[
+    {
+      "name": "Orthopaedics",
+      "richDescription": "The Department of Orthopaedic Surgery at Brigham and Women’s Hospital offers comprehensive care for bone and joint diseases and injuries. The team provides advanced medical and surgical treatments, including joint replacement and repair surgeries for knees, hips, elbows, wrists, ankles, and shoulders. The department is recognized for its innovative research and personalized treatment plans, focusing on restoring mobility and improving quality of life. Specialties include cartilage repair, foot and ankle, hand and upper extremity, hip and knee replacement, orthopaedic oncology, trauma, podiatry, shoulder, spine, and sports medicine. Patients benefit from cutting-edge research and a multidisciplinary approach to care, ensuring the best possible outcomes for a wide range of orthopaedic conditions."
+    },
+    {
+      "name": "Pulmonary Function Testing",
+      "richDescription": "Pulmonary Function Testing (PFT) at Brigham and Women’s Faulkner Hospital is a set of diagnostic tests that measure lung function, including spirometry, lung volume, and lung diffusion capacity. These tests help diagnose and manage respiratory conditions by assessing how well the lungs take in and release air and how efficiently they transfer oxygen into the blood. The PFT lab provides comprehensive pre-test instructions and works closely with referring physicians to ensure accurate diagnosis and optimal treatment for patients with breathing symptoms."
+    },
+    {
+      "name": "Allergy and Clinical Immunology",
+      "richDescription": "The Division of Allergy and Clinical Immunology at Brigham and Women’s Hospital specializes in the prevention, diagnosis, and treatment of allergic and immune diseases. The division offers state-of-the-art care for conditions such as food and drug allergies, asthma, immunodeficiencies, and rare immune disorders. Patients have access to innovative research programs and multidisciplinary clinics, including the Aspirin-Exacerbated Respiratory Disease Center, Immunodeficiency Clinic, Mastocytosis Center, Food Allergy Center, and Severe Asthma Program. The team provides coordinated, comprehensive care and access to the latest treatments and clinical trials."
+    },
+    {
+      "name": "Pharmacy",
+      "richDescription": "The Pharmacy at Brigham and Women’s Hospital provides comprehensive pharmaceutical care, including medication dispensing, clinical pharmacy services, medication safety, patient education, and support for research and process improvement. The pharmacy team is dedicated to delivering safe, effective, and compassionate care, supporting both inpatient and outpatient needs. Services include medication counseling, drug information, and collaboration with healthcare providers to optimize medication therapy and improve patient outcomes."
+    },
+    {
+      "name": "Rehabilitation Services",
+      "richDescription": "Rehabilitation Services at Brigham and Women’s Hospital offer a full spectrum of physical and occupational therapy for patients recovering from injury, surgery, or managing chronic conditions. The team provides individualized treatment plans to restore function, improve mobility, and enhance quality of life. Services include orthopedic, sports, neurologic, vestibular, pelvic floor, and speech-language therapy, delivered by experienced therapists in a supportive environment. The department emphasizes patient education, evidence-based practice, and collaboration with referring physicians to achieve the best possible outcomes."
+    },
+    {
+        "name": "Clinical Lab",
+        "richDescription": "The Clinical Lab at Brigham and Women’s Hospital provides a comprehensive range of laboratory services, including chemistry, hematology, immunology, microbiology, phlebotomy, and tissue typing. The lab is dedicated to delivering reliable, timely, and informative diagnostic results to support patient care, education, and research. With a focus on innovation and quality, the Clinical Lab fosters a collaborative environment and utilizes advanced technology to ensure high standards in laboratory medicine."
+    },
+    {
+        "name": "Center for Pain Medicine",
+        "richDescription": "The Center for Pain Medicine at Brigham and Women’s Hospital offers comprehensive clinical services for patients experiencing acute and chronic pain. The center integrates innovative technology, advanced research, and multidisciplinary expertise to provide individualized pain management plans. Services include interventional pain procedures, medication management, and patient education, all delivered by a team of nationally recognized pain specialists committed to improving quality of life."
+    },
+    {
+        "name": "Cardiovascular Services",
+        "richDescription": "Cardiovascular Services at Brigham and Women’s Hospital are provided through the Heart & Vascular Center, a leader in innovative and compassionate care for heart and vascular diseases. The center offers integrated cardiac and vascular surgery, advanced diagnostics, and multidisciplinary treatment programs. With a legacy of groundbreaking research and a collaborative approach, the center delivers personalized care for a full spectrum of cardiovascular conditions."
+    },
+    {
+        "name": "Blood Draw/Phlebotomy",
+        "richDescription": "The Blood Draw/Phlebotomy service at Brigham and Women’s Hospital provides convenient and efficient outpatient lab services for blood collection and specimen processing. Staffed by experienced phlebotomists, the service ensures accurate and timely sample collection for diagnostic testing. The lab supports both routine and specialized tests, working closely with referring physicians to facilitate patient care and streamline the laboratory experience."
+    },
+    {
+        "name": "Brigham Physicians Group (BPG)",
+        "richDescription": "Brigham Physicians Group (BPG) is part of the General Internal Medicine and Primary Care division at Brigham and Women’s Hospital. BPG provides comprehensive primary care services, including preventive health, chronic disease management, and coordination of specialty care. The group emphasizes patient-centered care, evidence-based practice, and long-term health partnerships, ensuring high-quality medical care for adults in a supportive and accessible environment."
+    },
+    {
+        "name": "Radiology",
+        "richDescription": "The Department of Radiology at Brigham and Women’s Hospital offers a comprehensive range of diagnostic imaging and interventional services, including CT, MRI, ultrasound, X-ray, bone density, and nuclear medicine. The department is recognized for its subspecialty expertise in areas such as breast imaging, cardiovascular imaging, musculoskeletal imaging, neuroradiology, and oncology/cancer imaging. With locations across Boston and surrounding areas, the department integrates advanced technology and research with patient-centered care, providing timely and accurate diagnoses. The team collaborates closely with other clinical departments to ensure seamless care, and patients benefit from access to innovative imaging techniques and a multidisciplinary approach. The department is also a leader in education and research, contributing to advancements in radiology and patient outcomes."
+    },
+    {
+    "name": "Sports Medicine Center",
+    "richDescription": "The Sports Medicine Center at Brigham and Women’s Hospital is a national leader in sports medicine research, technology, and patient care. The center provides comprehensive services for athletes and active individuals of all ages, from injury prevention and sports conditioning to advanced surgical and non-surgical treatments. The multidisciplinary team includes orthopedic surgeons, sports medicine physicians, physical therapists, and rehabilitation specialists who collaborate to deliver personalized care. Services include treatment for ACL injuries, cartilage repair, ligament reconstruction, shoulder and rotator cuff repair, and injury rehabilitation. The center is known for its innovative approach, state-of-the-art facilities, and commitment to helping patients return safely and quickly to their activities."
+    },
+    {
+    "name": "Urgent Care Center",
+    "richDescription": "The Urgent Care Center at Mass General Brigham provides immediate, walk-in care for non-life-threatening illnesses and injuries in adults and children. Services include treatment for minor injuries, sprains, small fractures, cold and flu symptoms, mild allergic reactions, and other urgent but non-emergency conditions. The center offers both in-person and virtual urgent care visits, ensuring convenient access to qualified healthcare providers seven days a week. The urgent care team works closely with primary care and specialty providers to coordinate follow-up care as needed, and patients benefit from efficient, compassionate service designed to address acute health concerns quickly and effectively."
+    },
+    {
+    "name": "Brigham Psychiatric Specialties",
+    "richDescription": "Brigham Psychiatric Specialties at Brigham and Women’s Hospital offers comprehensive outpatient mental health services for adults, including psychiatric evaluation, medication management, and psychotherapy. The multidisciplinary team includes psychiatrists, psychologists, social workers, and advanced practice clinicians who provide evidence-based care for a wide range of mental health conditions, such as depression, anxiety, bipolar disorder, and psychosis. The program emphasizes personalized treatment plans, collaborative care, and integration with primary and specialty medical services. Patients benefit from access to innovative therapies, research-driven approaches, and a supportive environment focused on improving mental health and overall well-being."
+    },
+    {
+    "name": "Multi Specialty Clinic",
+    "richDescription": "The Multi Specialty Clinic at Brigham and Women’s Hospital, part of the Division of Women’s Health, provides comprehensive, multidisciplinary care for women across all stages of life. Services include primary care, gynecology, cardiology, endocrinology, gastroenterology, mental health, and preventive health. The clinic is staffed by a team of experts who collaborate to address the unique health needs of women, offering personalized treatment plans, health screenings, and wellness education. The division is committed to advancing women’s health through research, education, and patient-centered care, ensuring that each patient receives holistic, coordinated, and compassionate support."
+    }
+  ]

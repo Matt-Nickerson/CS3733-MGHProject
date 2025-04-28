@@ -1,4 +1,5 @@
 import { PrismaClient, RequestType, Status, nodeType, Priority } from './.prisma/client';
+import { importCleanedData } from './import_cleaned_data';
 
 const prisma = new PrismaClient();
 
@@ -1029,6 +1030,10 @@ async function main() {
     }
 
     console.log('Seed complete!');
+    
+    // Import cleaned data after seeding is complete
+    console.log('Starting import of cleaned data...');
+    await importCleanedData();
 }
 
 
