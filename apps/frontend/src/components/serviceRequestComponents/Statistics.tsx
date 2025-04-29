@@ -11,6 +11,7 @@ export default function MiniDashboard() {
     const requestsSecurity = useQuery(trpc.service.getSecurityRequests.queryOptions({}));
     const requestsEquipment = useQuery(trpc.service.getEquipmentDeliveryRequests.queryOptions({}));
     const requestsLanguage = useQuery(trpc.service.getLanguageRequests.queryOptions({}));
+    console.log("Requests transport:", requestsTransport.data, requestsTransport.isLoading, requestsTransport.isError);
 
     // Combine all fetched requests into one array
     const combinedRequests = [
