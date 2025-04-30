@@ -11,17 +11,9 @@ import {
     MenubarMenu,
     MenubarTrigger,
 } from "@/components/ui/menubar";
-import {
-    Dialog,
-    DialogTrigger,
-    DialogContent,
-    DialogHeader,
-    DialogTitle,
-    DialogDescription,
-    DialogFooter,
-} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { useTRPC } from "@/database/trpc";
+import {useMutation, useQuery} from '@tanstack/react-query';
 import BnWLogo from "/BrighamAndWomensLogo.png";
 
 type AlgorithmType = "BFS" | "DFS";
@@ -45,25 +37,29 @@ export default function NewNavbar() {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
     const [mobileProfileOpen, setMobileProfileOpen] = useState(false);
-
     const [swapOpen, setSwapOpen] = useState(false);
+
     const {
         data: currentAlgorithm,
         isLoading: isAlgLoading,
         refetch: refetchAlgorithm,
-    } = trpc.pathfinding.getCurrentAlgorithm.useQuery();
-    const toggleAlgo = trpc.pathfinding.toggleAlgorithm.useMutation({
-        onSuccess: () => {
-            refetchAlgorithm();
-            setSwapOpen(false);
-        },
-    });
+    } = useQuery(trpc.pathfinding.getCurrentAlgorithm.queryOptions());
+
     const [algorithm, setAlgorithm] = useState<AlgorithmType>("BFS");
     useEffect(() => {
         if (currentAlgorithm) {
             setAlgorithm(currentAlgorithm as AlgorithmType);
         }
     }, [currentAlgorithm]);
+
+    const toggleAlgo = useMutation(
+        trpc.pathfinding.toggleAlgorithm.mutationOptions({
+            onSuccess() {
+                refetchAlgorithm();
+                setSwapOpen(false);
+            },
+        })
+    );
 
     const getLinkClasses = (path: string) =>
         `px-4 py-2 rounded-md font-bold text-lg transition-colors ${
@@ -74,6 +70,8 @@ export default function NewNavbar() {
 
     const mobileItemClasses =
         "block w-full text-left py-2 px-4 text-black text-lg hover:bg-[#86A2B6] transition-colors rounded-none";
+
+    const nextAlg = currentAlgorithm === "BFS" ? "DFS" : "BFS";
 
     return (
         <Menubar className="fixed top-0 w-full bg-[#AEC8E0] shadow z-50 h-14 rounded-none">
@@ -93,7 +91,7 @@ export default function NewNavbar() {
                     </Link>
 
                     <MenubarMenu>
-                        <MenubarTrigger className="px-4 py-2 rounded-none text-lg font-bold bg-transparent hover:underline hover:cursor-pointer transition-colors">
+                        <MenubarTrigger className="px-4 py-2 rounded-none text-lg font-bold hover:underline">
                             More
                         </MenubarTrigger>
                         <MenubarContent align="end" className="border rounded-none shadow-md bg-white">
@@ -114,57 +112,27 @@ export default function NewNavbar() {
 
                     {isSignedIn ? (
                         <MenubarMenu>
-                            <MenubarTrigger className="p-2 rounded-full text-black bg-transparent hover:cursor-pointer transition-colors">
-                                <UserCircleIcon className="h-8 w-8" />
+                            <MenubarTrigger className="p-2 rounded-full hover:cursor-pointer">
+                                <UserCircleIcon className="h-8 w-8 text-black" />
                             </MenubarTrigger>
                             <MenubarContent align="end" className="border rounded-none shadow-md bg-white">
-                                <MenubarItem key="swap-alg">
-                                    <Dialog open={swapOpen} onOpenChange={setSwapOpen}>
-                                        <DialogTrigger asChild>
-                                            <button className="w-full text-left py-2 px-4 text-black">
-                                                Swap Algorithm
+                                {user?.publicMetadata?.role === "admin" && (
+                                    <MenubarItem key="toggle-alg">
+                                        {isAlgLoading ? (
+                                            <button disabled className="w-full text-left py-2 px-4">
+                                                Loading…
                                             </button>
-                                        </DialogTrigger>
-                                        <DialogContent>
-                                            <DialogHeader>
-                                                <DialogTitle>Swap Pathfinding Algorithm</DialogTitle>
-                                                <DialogDescription>
-                                                    Choose which algorithm to use for navigation.
-                                                </DialogDescription>
-                                            </DialogHeader>
-                                            <div className="space-y-3">
-                                                <label className="flex items-center space-x-2">
-                                                    <input
-                                                        type="radio"
-                                                        name="algorithm"
-                                                        value="BFS"
-                                                        checked={algorithm === "BFS"}
-                                                        onChange={() => setAlgorithm("BFS")}
-                                                    />
-                                                    <span>Breadth-First Search (BFS)</span>
-                                                </label>
-                                                <label className="flex items-center space-x-2">
-                                                    <input
-                                                        type="radio"
-                                                        name="algorithm"
-                                                        value="DFS"
-                                                        checked={algorithm === "DFS"}
-                                                        onChange={() => setAlgorithm("DFS")}
-                                                    />
-                                                    <span>Depth-First Search (DFS)</span>
-                                                </label>
-                                            </div>
-                                            <DialogFooter>
-                                                <Button
-                                                    onClick={() => toggleAlgo.mutate({ algorithm })}
-                                                    disabled={toggleAlgo.isLoading}
-                                                >
-                                                    {toggleAlgo.isLoading ? "Saving..." : "Save"}
-                                                </Button>
-                                            </DialogFooter>
-                                        </DialogContent>
-                                    </Dialog>
-                                </MenubarItem>
+                                        ) : (
+                                            <button
+                                                onClick={() => toggleAlgo.mutate({ algorithm: nextAlg })}
+                                                disabled={isAlgLoading}
+                                                className="w-full text-left py-2 px-4"
+                                            >
+                                                Switch to {nextAlg} (current: {currentAlgorithm})
+                                            </button>
+                                        )}
+                                    </MenubarItem>
+                                )}
                                 <MenubarItem>
                                     <button
                                         onClick={() => signOut()}
@@ -178,7 +146,7 @@ export default function NewNavbar() {
                     ) : (
                         <Link
                             to="/login"
-                            className="px-4 py-2 rounded-none text-black font-bold hover:bg-[#86A2B6] transition-colors"
+                            className="px-4 py-2 rounded-none text-black font-bold hover:bg-[#86A2B6]"
                         >
                             Login
                         </Link>
@@ -191,9 +159,12 @@ export default function NewNavbar() {
                         onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                         className="text-black hover:bg-[#86A2B6] p-2 rounded-none"
                     >
-                        {mobileMenuOpen ? <XMarkIcon className="h-8 w-8" /> : <Bars3Icon className="h-8 w-8" />}
+                        {mobileMenuOpen ? (
+                            <XMarkIcon className="h-8 w-8" />
+                        ) : (
+                            <Bars3Icon className="h-8 w-8" />
+                        )}
                     </button>
-
                     {mobileMenuOpen && (
                         <div className="absolute top-full right-0 mt-1 bg-[#AEC8E0] w-36 p-2 rounded-none shadow-lg space-y-2 z-40 overflow-auto max-h-[calc(100vh-3.5rem)]">
                             <Link
@@ -219,7 +190,8 @@ export default function NewNavbar() {
                             <div
                                 className={`overflow-hidden transition-all duration-300 ease-in-out ${
                                     mobileMoreOpen ? "max-h-96" : "max-h-0"
-                                }`}>
+                                }`}
+                            >
                                 {mobileMoreOpen && (
                                     <div className="ml-2 space-y-1">
                                         {moreItems
@@ -246,7 +218,10 @@ export default function NewNavbar() {
                             <div
                                 className={`overflow-hidden transition-all duration-300 ease-in-out ${
                                     mobileProfileOpen ? "max-h-40" : "max-h-0"
-                                }`}>
+                                }`}
+                            >
+                                {mobileProfileOpen && (
+                                    <div className="ml-2 space-y-1">
                                         {isSignedIn ? (
                                             <button
                                                 onClick={() => {
@@ -267,7 +242,8 @@ export default function NewNavbar() {
                                             </Link>
                                         )}
                                     </div>
-                                )
+                                )}
+                            </div>
                         </div>
                     )}
                 </div>
