@@ -188,7 +188,13 @@ const FloorPlan = () => {
                 longitude: node.latitude,
                 floor: node.floor,
             }));
+            const tempLat = formattedCoords[0].latitude
+            const tempLng = formattedCoords[0].longitude
+            formattedCoords[0].longitude = tempLat
+            formattedCoords[0].latitude = tempLng
+
             console.log('COORDS: ', formattedCoords);
+
             setPathCoords(formattedCoords);
             setInstructions((prev) => [...prev, ...search.data.directions]);
         }
