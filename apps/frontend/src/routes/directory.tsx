@@ -242,7 +242,7 @@ const DirectoryPage: React.FC = () => {
                                     <Input
                                         type="search"
                                         placeholder="Search departments, services, or locations..."
-                                        className="block w-full pl-12 pr-4 py-6 text-lg border-0"
+                                        className="block w-full pl-12 pr-4 py-6 text-lg border-0 text-black"
                                         value={searchTerm}
                                         onChange={(e) => setSearchTerm(e.target.value)}
                                     />
@@ -340,7 +340,7 @@ const DirectoryPage: React.FC = () => {
                                             >
                                                 <Button
                                                     variant="outline"
-                                                    className="bg-[#004170FF] text-white hover:bg-chart-4 hover:text-white hover:border hover:border-[#004170FF] self-start"
+                                                    className="bg-primary text-white hover:bg-chart-4 hover:text-white hover:border self-start"
                                                 >
                                                     Call Now
                                                 </Button>
