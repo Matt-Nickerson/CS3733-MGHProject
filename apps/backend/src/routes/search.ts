@@ -12,6 +12,7 @@ import { pNodeZT, searchInput, searchOutput } from "common/src/ZodSchemas.ts";
 export const searchRouter = t.router({
   getPath: t.procedure.input(searchInput).query(async ({ input }) => {
     try {
+      console.log("search router called and starting...");
       // get end location and node
       const endLocation = await PrismaClient.location.findFirst({
         where: {
@@ -24,7 +25,18 @@ export const searchRouter = t.router({
         },
       });
 
+      if (!endLocation) {
+        console.error("NO LOCTION AT DEPT NAME: ", input.endDeptName);
+        throw new Error("Not found at DEPT");
+      }
       const endNodeId = endLocation!.nodeID;
+
+      console.log(
+        "found location and end node at: ",
+        endLocation,
+        "   :   ",
+        endNodeId,
+      );
 
       // create search system and pass through data for path
       const s = new SearchSystem(new BFS());
@@ -37,7 +49,14 @@ export const searchRouter = t.router({
         input.driving,
       );
 
-      const returnPaths = searchOutput.parse(paths);
+      console.log("paths found at :", paths);
+
+      const safePaths = {
+        toParking: paths?.toParking ?? [],
+        toDepartment: paths?.toDepartment ?? [],
+      };
+      const returnPaths = searchOutput.parse(safePaths);
+      const tempRet = safePaths.toDepartment
       const pNodeZTs = [...returnPaths.toParking, ...returnPaths.toDepartment];
 
       //////////////////////////////////////////////////////////////////////////////////////

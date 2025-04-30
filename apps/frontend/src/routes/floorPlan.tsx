@@ -154,31 +154,46 @@ const FloorPlan = () => {
 
 
 
+    let buildId = 1
+    if(form.building === 'Chestnut Hill Medical Center'){
+        buildId = 1
+    }else if (form.building === '20 Patriot Place'){
+        buildId = 2
+    }else if (form.building === '22 Patriot Place'){
+        buildId = 3
+    }else if (form.building === 'Faulkner Hospital'){
+        buildId = 4
+    }else if (form.building === 'Main Campus'){
+        buildId = 5
+    }
 
 
-    const search = useQuery(trpc.search.getPath.queryOptions({
-        buildingName: form?.building ??  "",
-        endSuite: form?.destination ?? "",
-        startSuite: "ASDF",
-        driving: driving,
-        algorithm: mode,
-    }))
+    const search = useQuery({
+        ...trpc.search.getPath.queryOptions({
+            buildingId: buildId,
+            endDeptName: form.destination,
+            dropOffLatitude: endMapsLocation[0]?.lat ?? 0,
+            dropOffLongitude: endMapsLocation[0]?.lng ?? 0,
+            driving: false,
+        }),
+        enabled: !!form.destination && !!buildId && !!endMapsLocation[0], // avoid null trigger
+    });
 
 
     useEffect(() => {
         if (search.data) {
-            console.log("Search results:", search.data.path);
-            const formattedCoords = search.data.path.map((node) => ({
+            const { toParking, toDepartment } = search.data.path;
+            const formattedCoords = [...toParking, ...toDepartment].map((node) => ({
                 latitude: node.longitude,
                 longitude: node.latitude,
                 floor: node.floor,
             }));
+            console.log('COORDS: ', formattedCoords);
             setPathCoords(formattedCoords);
             setInstructions((prev) => [...prev, ...search.data.directions]);
-
         }
-
     }, [search.status]);
+
 
 
     useEffect(() => {

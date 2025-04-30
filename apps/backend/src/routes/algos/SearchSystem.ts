@@ -23,11 +23,22 @@ export class SearchSystem {
     driving: boolean,
   ) {
     let toParking = null;
-    let toParkingZ = null;
+    let toParkingZ:
+      | {
+          id: number;
+          description: string;
+          outside: boolean;
+          longitude: number;
+          latitude: number;
+          floor: number;
+          neighbors: number[];
+        }[]
+      | null = null;
     let startId = await this.findStartNodeId(
       dropOffLatitude,
       dropOffLongitude,
       false,
+        buildingId,
     );
 
     // if driving, create path to parking lot and update start node to be in parking lot
@@ -36,13 +47,16 @@ export class SearchSystem {
         dropOffLatitude,
         dropOffLongitude,
         true,
+          buildingId,
       );
       toParking = await this.algorithm.findPath(startId, parkingNodeId);
       startId = parkingNodeId;
     }
 
     // create path from start node to end node
+    console.log('pathing from node id: ', startId, " to node id: ", endNodeId);
     const toDepartment = await this.algorithm.findPath(startId, endNodeId);
+    console.log('path found to dept: ', toDepartment);
 
     // convert pNode[] to z.array(pNodeZod)
 
@@ -50,9 +64,12 @@ export class SearchSystem {
       const parkingPathIds = toParking.map((node) => node.id);
       const parkingFloorMap = await this.getFloorMap(parkingPathIds);
       toParkingZ = this.nodesToZods(toParking, parkingFloorMap);
+    } else {
+      toParkingZ = [];
     }
 
     const pathIds = toDepartment.map((node) => node.id);
+    console.log("path ids: ", pathIds);
     const floorMap = await this.getFloorMap(pathIds);
     const toDeptartmentZ = this.nodesToZods(toDepartment, floorMap);
 
@@ -68,7 +85,29 @@ export class SearchSystem {
     dropOffLatitude: number,
     dropOffLongitude: number,
     parking: boolean,
+    buildingId: number
   ) {
+
+    const retNode = await PrismaClient.node.findFirst({
+      where: {
+        outside: true,
+        Location: {
+          some: {
+            buildingId: buildingId,
+          },
+        },
+      },
+    });
+    if(!retNode){
+      console.log('no outside node found at building: ', buildingId);
+      return 0
+    }else {
+      return retNode.id
+    }
+
+
+
+
     let closestNode = null;
     let closestDist = Infinity;
     let outsideNodes = null;
@@ -100,6 +139,13 @@ export class SearchSystem {
       }
     }
 
+    if (!closestNode) {
+      console.log(
+        "could not find end node, looking for parking was: ",
+        parking,
+      );
+      return 0;
+    }
     return closestNode!.id;
   }
 
