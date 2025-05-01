@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTRPC } from '../database/trpc.ts';
 import { pNodeDTO } from "../../../../share/types.ts";
 
-const buildings = ["22 Patriot Place", "20 Patriot Place", "Chestnut Hill Medical Center", "Faulkner Hospital"];
+const buildings = ["20 Patriot Place", "22 Patriot Place", "Chestnut Hill Medical Center", "Faulkner Hospital"];
 const transport = ["Public Transport", "Walking", "Driving"];
 
 // ✏️ Added type for form
@@ -17,7 +17,7 @@ type formType = {
 // ✏️ Added props type to accept initialForm
 type LocationRequestFormProps = {
     onSubmit: (form: formType) => void;
-    initialForm?: formType; // <-- added
+    initialForm?: formType;
 };
 
 // ✏️ Updated function to accept initialForm
@@ -58,6 +58,7 @@ export default function LocationRequestForm({ onSubmit, initialForm }: LocationR
 
         const requiredFields = ["location", "destination"];
         const missingFields = requiredFields.filter((field) => !form[field as keyof typeof form]);
+        
         if (missingFields.length > 0) {
             alert("Please fill all required fields.");
             return;
@@ -66,11 +67,18 @@ export default function LocationRequestForm({ onSubmit, initialForm }: LocationR
         // Geocode the location
         const geocoder = new google.maps.Geocoder();
         geocoder.geocode({ address: form.location }, (results, status) => {
-            if (status === "OK") {
+            if (status === "OK" && results && results.length > 0) {
                 const origin = results[0].geometry.location;
                 console.log(results[0].geometry.location);
-                onSubmit(form);
-                console.log("Form submitted successfully.", form);
+                
+                // Use the geocoded address in the form
+                const formToSubmit = {
+                    ...form,
+                    location: results[0].formatted_address || form.location
+                };
+                
+                onSubmit(formToSubmit);
+                console.log("Form submitted successfully.", formToSubmit);
             } else {
                 alert("Geocode was not successful for the following reason: " + status);
             }
@@ -80,15 +88,17 @@ export default function LocationRequestForm({ onSubmit, initialForm }: LocationR
     useEffect(() => {
         if (typeof google !== "undefined" && google.maps && google.maps.places) {
             const input = document.getElementById("location-input") as HTMLInputElement;
-            if (input) { // ✏️ Added null check
-                const autocomplete = new google.maps.places.Autocomplete(input);
+            if (input) {
+                const autocomplete = new google.maps.places.Autocomplete(input, {
+                    componentRestrictions: { country: "us" }
+                });
 
                 autocomplete.addListener("place_changed", () => {
                     const place = autocomplete.getPlace();
-                    if (place.geometry) {
-                        setForm((prevForm) => ({
+                    if (place && place.formatted_address) {
+                        setForm(prevForm => ({
                             ...prevForm,
-                            location: place.formatted_address || "",
+                            location: place.formatted_address
                         }));
                     }
                 });
@@ -111,7 +121,7 @@ export default function LocationRequestForm({ onSubmit, initialForm }: LocationR
                     name="location"
                     value={form.location}
                     onChange={handleChange}
-                    className="w-full border border-gray-300 rounded-xl p-1 focus:outline-none focus:ring-2 focus:ring-[#012D5A]"
+                    className="w-full border border-gray-300 rounded-xl p-2 focus:outline-none focus:ring-2 focus:ring-[#012D5A]"
                     placeholder="Enter location"
                 />
                 <br />
