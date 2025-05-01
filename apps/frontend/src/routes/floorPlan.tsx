@@ -63,6 +63,9 @@ const FloorPlan = () => {
     const passedState = location.state as { building?: string; destination?: string };
 
     const [eta, setEta] = useState<string | undefined>(undefined);
+    
+    // Store the TRPC context at the component level
+    const trpcContext = trpc.useContext();
 
     const [form, setForm] = useState<formType>({
         building: passedState?.building || "",
@@ -339,8 +342,8 @@ const FloorPlan = () => {
         }
 
         if (form.location && mapInstance.current && directionsRenderer.current) {
-            // Use the TRPC client instance to invalidate queries
-            trpc.useContext().invalidateQueries();
+            // Use the stored TRPC context to invalidate queries
+            trpcContext.invalidateQueries();
 
             const directionsService = new google.maps.DirectionsService();
             let address = {lat: 42.3262940433051, lng: -71.1495987024141};
@@ -395,16 +398,16 @@ const FloorPlan = () => {
                 }
             );
         }
-    }, [form]);
+    }, [form, trpcContext]);
 
     useEffect(() => {
         if (dropOffCoordinates) {
-            // Use the TRPC client instance to invalidate queries
-            trpc.useContext().invalidateQueries({ 
+            // Use the stored TRPC context to invalidate queries
+            trpcContext.invalidateQueries({ 
                 queryKey: [['search', 'getPath']]
             });
         }
-    }, [dropOffCoordinates]);
+    }, [dropOffCoordinates, trpcContext]);
 
     useEffect(() => {
         const building = form?.building ?? "Default";
