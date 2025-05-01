@@ -280,7 +280,7 @@ const FloorPlan = () => {
         });
     }, [imageIndex]);
 
-    const search = useQuery(trpc.search.getPath.queryOptions({
+    const search = trpc.search.getPath.useQuery({
         buildingId: getBuildingIdFromName(form?.building ?? ""),
         endDeptName: form?.destination ?? "",
         dropOffLatitude: dropOffCoordinates?.lat ?? 
@@ -288,7 +288,7 @@ const FloorPlan = () => {
         dropOffLongitude: dropOffCoordinates?.lng ?? 
             buildingCenters[form?.building ?? "Default"]?.lng ?? -71.1497,
         driving: driving
-    }), {
+    }, {
         enabled: !!dropOffCoordinates || (!!form?.building && !!form?.destination)
     });
 
