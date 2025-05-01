@@ -1,6 +1,7 @@
 import React, { useRef, useEffect, useState, SetStateAction } from 'react';
 import Layout from "../components/Layout";
 import { trpc } from '../database/trpc.ts';
+import { queryClient } from '../database/trpc.ts';
 import LocationRequestForm from '../components/locationRequestForm.tsx';
 import { overlays } from "@/constants.tsx";
 import InstructionsBox from "@/components/InstructionsBox";
@@ -17,7 +18,6 @@ type formType = {
     building: string;
 };
 
-// Function to convert building name to ID
 const getBuildingIdFromName = (buildingName: string): number => {
   switch (buildingName) {
     case "Chestnut Hill Medical Center":
@@ -29,33 +29,8 @@ const getBuildingIdFromName = (buildingName: string): number => {
     case "Faulkner Hospital":
       return 4;
     default:
-      return 1; // Default to first building
+      return 1;
   }
-};
-
-// Helper function to check if coordinates are valid
-const validateCoordinates = (coord: { lat: number, lng: number }): { lat: number, lng: number } => {
-    // Check if coordinates are in valid ranges
-    const validLat = Math.abs(coord.lat) <= 90;
-    const validLng = Math.abs(coord.lng) <= 180;
-    
-    // Valid case: both coordinates are within expected ranges
-    if (validLat && validLng) {
-        return coord;
-    }
-    
-    // If latitude is out of range but longitude looks like a valid latitude
-    if (!validLat && Math.abs(coord.lng) <= 90) {
-        return { lat: coord.lng, lng: coord.lat };
-    }
-    
-    // If longitude is out of range but latitude looks like a valid longitude
-    if (!validLng && Math.abs(coord.lat) <= 180) {
-        return { lat: coord.lng, lng: coord.lat };
-    }
-    
-    // In case both are invalid but we can make a best guess
-    return { lat: Math.min(90, Math.abs(coord.lng)), lng: Math.min(180, Math.abs(coord.lat)) };
 };
 
 const FloorPlan = () => {
@@ -64,14 +39,11 @@ const FloorPlan = () => {
 
     const [eta, setEta] = useState<string | undefined>(undefined);
     
-    // Store the TRPC context at the component level
-    const trpcContext = trpc.useContext();
-
     const [form, setForm] = useState<formType>({
         building: passedState?.building || "",
         destination: passedState?.destination || "",
         location: "",
-        transport: "Driving", // Default transport mode
+        transport: "Driving",
     });
 
     const mapRef = useRef<HTMLDivElement | null>(null);
@@ -107,7 +79,6 @@ const FloorPlan = () => {
     const [pathCenter, setPathCenter] = useState<google.maps.LatLngLiteral | null>(null);
     const [dropOffCoordinates, setDropOffCoordinates] = useState<{lat: number, lng: number} | null>(null);
 
-    // Building centers
     const buildingCenters: Record<string, google.maps.LatLngLiteral> = {
         "20 Patriot Place": { lat: 42.09333, lng: -71.26546 },
         "22 Patriot Place": { lat: 42.09333, lng: -71.26546 },
@@ -215,8 +186,6 @@ const FloorPlan = () => {
                 });
             }
         }
-        
-        pathOnCurrentFloor = pathOnCurrentFloor.map(coord => validateCoordinates(coord));
 
         // Draw the path
         if (pathOnCurrentFloor.length >= 2) {
@@ -305,12 +274,12 @@ const FloorPlan = () => {
             // Process main path (entrance to destination)
             if (toDepartmentNodes.length > 0) {
                 const formattedDeptCoords = toDepartmentNodes.map(node => ({
-                    latitude: Math.abs(node.latitude) > 90 ? node.longitude : node.latitude,
-                    longitude: Math.abs(node.latitude) > 90 ? node.latitude : node.longitude,
-                floor: node.floor,
+                    latitude: node.latitude,
+                    longitude: node.longitude,
+                    floor: node.floor,
                     id: node.id,
                     description: node.description
-            }));
+                }));
                 
                 setPathCoords(formattedDeptCoords);
             }
@@ -343,7 +312,7 @@ const FloorPlan = () => {
 
         if (form.location && mapInstance.current && directionsRenderer.current) {
             // Use the stored TRPC context to invalidate queries
-            trpcContext.invalidateQueries();
+            queryClient.invalidateQueries();
 
             const directionsService = new google.maps.DirectionsService();
             let address = {lat: 42.3262940433051, lng: -71.1495987024141};
@@ -398,16 +367,16 @@ const FloorPlan = () => {
                 }
             );
         }
-    }, [form, trpcContext]);
+    }, [form]);
 
     useEffect(() => {
         if (dropOffCoordinates) {
             // Use the stored TRPC context to invalidate queries
-            trpcContext.invalidateQueries({ 
+            queryClient.invalidateQueries({ 
                 queryKey: [['search', 'getPath']]
             });
         }
-    }, [dropOffCoordinates, trpcContext]);
+    }, [dropOffCoordinates]);
 
     useEffect(() => {
         const building = form?.building ?? "Default";

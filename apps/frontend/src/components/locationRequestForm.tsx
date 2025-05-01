@@ -36,7 +36,10 @@ export default function LocationRequestForm({ onSubmit, initialForm }: LocationR
     );
 
     // Changed to use direct TRPC hook instead of useQuery with queryOptions
-    const nodesQuery = trpc.mapInfoRouter.mapInfo.useQuery({ buildingName: form.building });
+    const nodesQuery = trpc.mapInfoRouter.mapInfo.useQuery(
+        { buildingName: form.building },
+        { enabled: !!form.building }
+    );
 
     useEffect(() => {
         if (nodesQuery.data) {
