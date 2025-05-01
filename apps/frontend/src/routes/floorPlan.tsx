@@ -119,10 +119,10 @@ const FloorPlan = () => {
     useEffect(() => {
         const loadGoogleLibraries = async () => {
             try {
-                const { InfoWindow } = await google.maps.importLibrary("maps") as google.maps.MapsLibrary;
-                const { AdvancedMarkerElement, PinElement } = await google.maps.importLibrary("marker") as google.maps.MarkerLibrary;
+            const { InfoWindow } = await google.maps.importLibrary("maps") as google.maps.MapsLibrary;
+            const { AdvancedMarkerElement, PinElement } = await google.maps.importLibrary("marker") as google.maps.MarkerLibrary;
 
-                setInfoWindow(new InfoWindow());
+            setInfoWindow(new InfoWindow());
                 setMarkerLibrary({
                     AdvancedMarkerElement,
                     PinElement
@@ -220,16 +220,16 @@ const FloorPlan = () => {
 
         // Draw the path
         if (pathOnCurrentFloor.length >= 2) {
-            const polyline = new google.maps.Polyline({
+        const polyline = new google.maps.Polyline({
                 path: pathOnCurrentFloor,
-                geodesic: true,
+            geodesic: true,
                 strokeColor: "#00d9ff", // Blue
-                strokeOpacity: 1.0,
+            strokeOpacity: 1.0,
                 strokeWeight: 5,
                 zIndex: 1000
-            });
+        });
 
-            polyline.setMap(mapInstance.current);
+        polyline.setMap(mapInstance.current);
             polylineRef.current.push(polyline);
         }
 
@@ -280,7 +280,7 @@ const FloorPlan = () => {
         });
     }, [imageIndex]);
 
-    const search = trpc.search.getPath.useQuery({
+    const search = useQuery(trpc.search.getPath.queryOptions({
         buildingId: getBuildingIdFromName(form?.building ?? ""),
         endDeptName: form?.destination ?? "",
         dropOffLatitude: dropOffCoordinates?.lat ?? 
@@ -288,7 +288,7 @@ const FloorPlan = () => {
         dropOffLongitude: dropOffCoordinates?.lng ?? 
             buildingCenters[form?.building ?? "Default"]?.lng ?? -71.1497,
         driving: driving
-    }, {
+    }), {
         enabled: !!dropOffCoordinates || (!!form?.building && !!form?.destination)
     });
 
@@ -306,10 +306,10 @@ const FloorPlan = () => {
                 const formattedDeptCoords = toDepartmentNodes.map(node => ({
                     latitude: Math.abs(node.latitude) > 90 ? node.longitude : node.latitude,
                     longitude: Math.abs(node.latitude) > 90 ? node.latitude : node.longitude,
-                    floor: node.floor,
+                floor: node.floor,
                     id: node.id,
                     description: node.description
-                }));
+            }));
                 
                 setPathCoords(formattedDeptCoords);
             }
@@ -333,11 +333,11 @@ const FloorPlan = () => {
             case "Walking": 
                 travelMode = google.maps.TravelMode.WALKING;
                 setDriving(false);
-                break;
+            break;
             default:
                 // Default to driving for other options
                 setDriving(true);
-                break;
+            break;
         }
 
         if (form.location && mapInstance.current && directionsRenderer.current) {
