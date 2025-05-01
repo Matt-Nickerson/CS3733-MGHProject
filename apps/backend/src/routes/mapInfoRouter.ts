@@ -4,7 +4,7 @@ import { z } from "zod";
 import prismaClient from "../bin/prisma-client.ts";
 
 export const mapInfoRouter = t.router({
-  mapInfo: t.procedure
+  departments: t.procedure
     .input(z.object({ buildingName: z.string() }))
     .query(async ({ input }) => {
       try {
