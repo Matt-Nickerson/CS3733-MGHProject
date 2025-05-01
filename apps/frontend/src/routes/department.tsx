@@ -1,9 +1,8 @@
 import React from 'react';
 import { useParams } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
 import Layout from '../components/Layout';
-import { useTRPC } from "../database/trpc.ts";
+import { trpc } from "../database/trpc.ts";
 
 const NodeTypeEnum = z.enum(['Entrance', 'Intermediary', 'Staircase', 'Elevator', 'Location', 'Help_Desk']);
 
@@ -64,10 +63,7 @@ const ErrorMessage: React.FC<{ error?: Error }> = ({ error }) => (
 
 const DepartmentPage: React.FC = () => {
     const { id } = useParams<{ id: string }>();
-    const trpc = useTRPC();
-    const { data: departmentData, isLoading, error } = useQuery(
-        trpc.directories.getDepartmentById.queryOptions({ id: Number(id) })
-    );
+    const { data: departmentData, isLoading, error } = trpc.directories.getDepartmentById.useQuery({ id: Number(id) });
 
     const departmentResult = departmentData ? DepartmentSchema.safeParse(departmentData) : { success: false, error: null };
     const department = departmentResult.success ? departmentResult.data : null;

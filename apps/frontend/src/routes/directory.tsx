@@ -1,13 +1,12 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 import { motion } from "framer-motion";
 import { Search, Phone, MapPin, Bot } from "lucide-react";
 
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
-import { useTRPC } from "../database/trpc";
+import { trpc } from "../database/trpc";
 import Layout from "../components/Layout";
 
 import {
@@ -88,18 +87,11 @@ const DirectoryPage: React.FC = () => {
     const [chatInput, setChatInput] = useState("");
     const [chatOpen, setChatOpen] = useState(false);
 
-
-
-
     const navigate = useNavigate();
-    const trpc = useTRPC();
     const [searchTerm, setSearchTerm] = useState("");
     const [selectedDepartment, setSelectedDepartment] = useState<Department | null>(null);
 
-
-    const { data: departmentsData, isLoading } = useQuery(
-        trpc.directories.getAllDepartments.queryOptions()
-    );
+    const { data: departmentsData, isLoading } = trpc.directories.getAllDepartments.useQuery();
 
     const departmentsResult = departmentsData
         ? z.array(DepartmentSchema).safeParse(departmentsData)
