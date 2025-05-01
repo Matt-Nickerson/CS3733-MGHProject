@@ -115,15 +115,37 @@ export class SearchSystem {
   }
 
   private nodesToZods(nodes: pNode[], floorMap: Map<number, number>) {
-    const pNodeZodObjects = nodes.map((node) => ({
-      id: node.id,
-      description: node.description,
-      longitude: node.longitude,
-      latitude: node.latitude,
-      floor: floorMap.get(node.id) ?? -1,
-      outside: false,
-      neighbors: node.neighbors.map((neighbor) => neighbor.id),
-    }));
+    const pNodeZodObjects = nodes.map((node) => {
+      // Verify coordinates are in valid ranges
+      // Latitude should be between -90 and 90, longitude between -180 and 180
+      let latitude = node.latitude;
+      let longitude = node.longitude;
+
+      // Check if coordinates appear to be swapped
+      if (Math.abs(latitude) > 90 || Math.abs(longitude) > 180) {
+        console.log(
+          `Warning: Node ${node.id} has potentially invalid coordinates: lat=${latitude}, lng=${longitude}`,
+        );
+
+        // If it appears the coordinates are swapped
+        if (Math.abs(latitude) > 90 && Math.abs(longitude) <= 90) {
+          console.log(`Fixing swapped coordinates for node ${node.id}`);
+          const temp = latitude;
+          latitude = longitude;
+          longitude = temp;
+        }
+      }
+
+      return {
+        id: node.id,
+        description: node.description,
+        longitude: longitude,
+        latitude: latitude,
+        floor: floorMap.get(node.id) ?? -1,
+        outside: false,
+        neighbors: node.neighbors.map((neighbor) => neighbor.id),
+      };
+    });
 
     return z.array(pNodeZod).parse(pNodeZodObjects);
   }
