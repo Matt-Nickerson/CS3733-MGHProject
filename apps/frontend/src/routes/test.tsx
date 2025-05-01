@@ -1,13 +1,8 @@
 import React from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { useTRPC } from "../database/trpc.ts";
+import { trpc } from "../database/trpc.ts";
 
 const TestDirectory = () => {
-    const trpc = useTRPC();
-
-    const { data: departments, isLoading, error } = useQuery(
-        trpc.directories.getAllDepartments.queryOptions()
-    );
+    const { data: departments, isLoading, error } = trpc.directories.getAllDepartments.useQuery();
 
     if (isLoading) {
         return <div>Loading departments...</div>;

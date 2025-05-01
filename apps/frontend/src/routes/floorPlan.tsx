@@ -1,8 +1,6 @@
 import React, { useRef, useEffect, useState, SetStateAction } from 'react';
 import Layout from "../components/Layout";
-import {useMutation, useQuery} from '@tanstack/react-query';
-import { useTRPC } from '../database/trpc.ts';
-import { queryClient } from '../database/trpc.ts';
+import { trpc } from '../database/trpc.ts';
 import LocationRequestForm from '../components/locationRequestForm.tsx';
 import { overlays } from "@/constants.tsx";
 import InstructionsBox from "@/components/InstructionsBox";
@@ -64,7 +62,6 @@ const FloorPlan = () => {
     const location = useLocation();
     const passedState = location.state as { building?: string; destination?: string };
 
-    const trpc = useTRPC();
     const [eta, setEta] = useState<string | undefined>(undefined);
 
     const [form, setForm] = useState<formType>({
@@ -280,6 +277,7 @@ const FloorPlan = () => {
         });
     }, [imageIndex]);
 
+    // Using direct TRPC query hook
     const search = trpc.search.getPath.useQuery({
         buildingId: getBuildingIdFromName(form?.building ?? ""),
         endDeptName: form?.destination ?? "",
@@ -341,7 +339,8 @@ const FloorPlan = () => {
         }
 
         if (form.location && mapInstance.current && directionsRenderer.current) {
-            queryClient.invalidateQueries();
+            // Use the TRPC client instance to invalidate queries
+            trpc.useContext().invalidateQueries();
 
             const directionsService = new google.maps.DirectionsService();
             let address = {lat: 42.3262940433051, lng: -71.1495987024141};
@@ -400,7 +399,8 @@ const FloorPlan = () => {
 
     useEffect(() => {
         if (dropOffCoordinates) {
-            queryClient.invalidateQueries({
+            // Use the TRPC client instance to invalidate queries
+            trpc.useContext().invalidateQueries({ 
                 queryKey: [['search', 'getPath']]
             });
         }

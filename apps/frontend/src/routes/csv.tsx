@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@/components/ui/table';
 import Papa from 'papaparse';
 import { z } from 'zod';
-import { useTRPC } from '../database/trpc.ts';
+import { trpc } from '../database/trpc.ts';
 import { useMutation } from '@tanstack/react-query';
 import {NodeTypeZod} from "common/src/ZodSchemas.ts";
 
@@ -119,18 +119,14 @@ export default function CSV() {
     const fileInputRef = useRef<HTMLInputElement>(null);
     const handleClick = () => fileInputRef.current?.click();
 
-    const trpc = useTRPC();
-
-    const importCSVMutation = useMutation(
-        trpc.csv.importCSV.mutationOptions({
-            onSuccess: () => {
-                setMessage('Import successful');
-            },
-            onError: (error) => {
-                setMessage(error instanceof Error ? error.message : 'Import failed');
-            },
-        })
-    );
+    const importCSVMutation = trpc.csv.importCSV.useMutation({
+        onSuccess: () => {
+            setMessage('Import successful');
+        },
+        onError: (error) => {
+            setMessage(error instanceof Error ? error.message : 'Import failed');
+        },
+    });
 
     const exportCSVMutation = useMutation({
         mutationFn: async () => {

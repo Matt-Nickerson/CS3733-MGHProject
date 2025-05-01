@@ -26,8 +26,7 @@ import { toast } from "sonner"
 import { Checkbox } from "@/components/ui/checkbox"
 import {NodeTypeZod} from "common/src/ZodSchemas.ts"
 import { useEffect } from "react"
-import { useQuery } from "@tanstack/react-query"
-import { useTRPC } from "../database/trpc.ts"
+import { trpc } from "../database/trpc.ts"
 
 const typeEnum = NodeTypeZod
 const formSchema = z.object({
@@ -57,8 +56,6 @@ const ForwardedButton = forwardRef<HTMLButtonElement, React.ComponentProps<typeo
 ));
 
 export default function MapForm({ onSubmit, initialValues, buildingId, floor }: MapFormProps) {
-    const trpc = useTRPC();
-    
     const departmentsQuery = trpc.mapEditor.getDepartmentsByBuildingAndFloor.useQuery(
         {
             buildingId: buildingId || 0,

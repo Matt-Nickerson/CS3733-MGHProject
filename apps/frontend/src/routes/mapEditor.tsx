@@ -1,8 +1,6 @@
 import React, { useRef, useEffect, useState } from 'react';
 import NewNavbar from "../components/NewNavbar.tsx";
-import { useQuery, useMutation } from '@tanstack/react-query';
-import { useTRPC } from '../database/trpc.ts';
-import { queryClient } from '../database/trpc.ts';
+import { trpc } from '../database/trpc.ts';
 import MapEditorSelectForm from '../components/MapEditorSelectForm.tsx';
 import { overlays } from "@/constants.tsx";
 import { formSchema } from "../components/MapEditorSelectForm.tsx";
@@ -53,8 +51,6 @@ type Department = {
 
 
 const MapEditor = () => {
-    const trpc = useTRPC();
-    
     const mapRef = useRef<HTMLDivElement | null>(null);
     const mapInstance = useRef<google.maps.Map>();
     const [imageIndex, setImageIndex] = useState(0);
