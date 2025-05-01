@@ -1,9 +1,8 @@
 import { useState, useEffect } from "react";
-import { useQuery } from '@tanstack/react-query';
-import { useTRPC } from '../database/trpc.ts';
+import { trpc } from '../database/trpc.ts';
 import { pNodeDTO } from "../../../../share/types.ts";
 
-const buildings = ["22 Patriot Place", "20 Patriot Place", "Chestnut Hill Medical Center", "Faulkner Hospital"];
+const buildings = ["20 Patriot Place", "22 Patriot Place", "Chestnut Hill Medical Center", "Faulkner Hospital"];
 const transport = ["Public Transport", "Walking", "Driving"];
 
 // ✏️ Added type for form
@@ -17,13 +16,11 @@ type formType = {
 // ✏️ Added props type to accept initialForm
 type LocationRequestFormProps = {
     onSubmit: (form: formType) => void;
-    initialForm?: formType; // <-- added
+    initialForm?: formType;
 };
 
 // ✏️ Updated function to accept initialForm
 export default function LocationRequestForm({ onSubmit, initialForm }: LocationRequestFormProps) {
-    const trpc = useTRPC();
-
     const [MGBHospitals, SetMGBHospitals] = useState([
         "Reception",
     ]);
@@ -38,15 +35,19 @@ export default function LocationRequestForm({ onSubmit, initialForm }: LocationR
         }
     );
 
-    const nodesQuery = useQuery(trpc.mapInfoRouter.mapInfo.queryOptions({ buildingName: form.building }));
+    // Update to use direct trpc query hook
+    const departmentsQuery = trpc.mapInfo.departments.useQuery(
+        { buildingName: form.building },
+        { enabled: !!form.building }
+    );
 
     useEffect(() => {
-        if (nodesQuery.data) {
-            const suites = nodesQuery.data;
-            console.log(suites);
+        if (departmentsQuery.data) {
+            const suites = departmentsQuery.data;
+            console.log("Departments loaded:", suites);
             SetMGBHospitals(suites);
         }
-    }, [form.building, nodesQuery.status]);
+    }, [form.building, departmentsQuery.status]);
 
     const handleChange = (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
         const { name, value } = event.target;
@@ -56,40 +57,67 @@ export default function LocationRequestForm({ onSubmit, initialForm }: LocationR
     const handleSubmit = (event: React.FormEvent) => {
         event.preventDefault();
 
+        // Debug form values
+        console.log("Form values at submission:", form);
+
         const requiredFields = ["location", "destination"];
         const missingFields = requiredFields.filter((field) => !form[field as keyof typeof form]);
+        
         if (missingFields.length > 0) {
-            alert("Please fill all required fields.");
+            console.error("Missing required fields:", missingFields);
+            alert("Please fill all required fields: " + missingFields.join(", "));
             return;
         }
 
         // Geocode the location
         const geocoder = new google.maps.Geocoder();
         geocoder.geocode({ address: form.location }, (results, status) => {
-            if (status === "OK") {
+            if (status === "OK" && results && results.length > 0) {
                 const origin = results[0].geometry.location;
-                console.log(results[0].geometry.location);
-                onSubmit(form);
-                console.log("Form submitted successfully.", form);
+                console.log("%c GEOCODED LOCATION FROM FORM:", "color: blue; font-weight: bold", {
+                    input: form.location,
+                    result: results[0].formatted_address,
+                    lat: results[0].geometry.location.lat(),
+                    lng: results[0].geometry.location.lng(),
+                });
+                
+                // Make sure we use the geocoded address in the form
+                const formToSubmit = {
+                    ...form,
+                    location: results[0].formatted_address || form.location
+                };
+                
+                onSubmit(formToSubmit);
+                console.log("Form submitted successfully:", formToSubmit);
             } else {
+                console.error("Geocode failed:", status);
                 alert("Geocode was not successful for the following reason: " + status);
             }
         });
     };
 
+    // Initialize Google Maps Autocomplete on the location input
     useEffect(() => {
         if (typeof google !== "undefined" && google.maps && google.maps.places) {
             const input = document.getElementById("location-input") as HTMLInputElement;
-            if (input) { // ✏️ Added null check
-                const autocomplete = new google.maps.places.Autocomplete(input);
+            if (input) {
+                const autocomplete = new google.maps.places.Autocomplete(input, {
+                    componentRestrictions: { country: "us" }
+                });
 
                 autocomplete.addListener("place_changed", () => {
                     const place = autocomplete.getPlace();
-                    if (place.geometry) {
-                        setForm((prevForm) => ({
+                    console.log("Place selected:", place);
+                    
+                    if (place && place.formatted_address) {
+                        setForm(prevForm => {
+                            const updatedForm = {
                             ...prevForm,
-                            location: place.formatted_address || "",
-                        }));
+                                location: place.formatted_address
+                            };
+                            console.log("Form updated with place:", updatedForm);
+                            return updatedForm;
+                        });
                     }
                 });
             }
@@ -103,16 +131,16 @@ export default function LocationRequestForm({ onSubmit, initialForm }: LocationR
                 <p>Select the starting address and destination.</p>
             </div>
             <form onSubmit={handleSubmit} className="space-y-6 p-4">
-                {/* Location input */}
+                {/* Standard location input */}
                 <label className="p-2 text-gray-800">Enter your starting address:</label>
                 <input
-                    id="location-input"
                     type="text"
+                    id="location-input"
                     name="location"
                     value={form.location}
                     onChange={handleChange}
-                    className="w-full border border-gray-300 rounded-xl p-1 focus:outline-none focus:ring-2 focus:ring-[#012D5A]"
-                    placeholder="Enter location"
+                    placeholder="Enter your location"
+                    className="w-full border border-gray-300 rounded-xl p-2 focus:outline-none focus:ring-2 focus:ring-[#012D5A]"
                 />
                 <br />
 

@@ -3,6 +3,7 @@ import { z } from "zod"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { Button } from "@/components/ui/button"
+import { forwardRef } from "react"
 import {
     Form,
     FormControl,
@@ -24,9 +25,8 @@ import { Input } from "@/components/ui/input"
 import { toast } from "sonner"
 import { Checkbox } from "@/components/ui/checkbox"
 import {NodeTypeZod} from "common/src/ZodSchemas.ts";
-import { useQuery } from "@tanstack/react-query";
-import { useTRPC } from "../database/trpc.ts";
 import { useEffect } from "react";
+import { trpc } from "../database/trpc.ts";
 
 const typeEnum = NodeTypeZod
 const formSchema = z.object({
@@ -51,51 +51,54 @@ interface MapFormProps {
     floor?: number;
 }
 
+const ForwardedButton = forwardRef<HTMLButtonElement, React.ComponentProps<typeof Button>>((props, ref) => (
+    <Button ref={ref} {...props} />
+));
+
 export default function MapForm({ onSubmit, initialValues, buildingId, floor }: MapFormProps) {
-    const trpc = useTRPC();
-    
-    const { data: departments, isLoading: isLoadingDepartments } = useQuery(
-        trpc.mapEditor.getDepartmentsByBuildingAndFloor.queryOptions({
+    const departmentsQuery = trpc.mapEditor.getDepartmentsByBuildingAndFloor.useQuery(
+        {
             buildingId: buildingId || 0,
             floor: floor || 0,
-        })
+        },
+        {
+            enabled: !!buildingId && !!floor,
+        }
     );
+    
+    const departments = departmentsQuery.data;
+    const isLoadingDepartments = departmentsQuery.isLoading;
 
     const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),
         defaultValues: {
             suite: initialValues?.suite || "",
-            type: initialValues?.type || "Entrance",
+            type: initialValues?.type || "Location",
             description: initialValues?.description || "",
             isOutside: initialValues?.isOutside || false,
             departmentId: initialValues?.departmentId,
-        }
+        },
     });
 
     useEffect(() => {
         if (initialValues) {
             form.reset({
-                suite: initialValues.suite || "",
-                type: initialValues.type || "Entrance",
-                description: initialValues.description || "",
-                isOutside: initialValues.isOutside || false,
+                suite: initialValues.suite,
+                type: initialValues.type,
+                description: initialValues.description,
+                isOutside: initialValues.isOutside,
                 departmentId: initialValues.departmentId,
             });
         }
     }, [initialValues, form]);
 
-    const handleSubmit = (values: FormValues) => {
+    const handleSubmit = async (values: z.infer<typeof formSchema>) => {
         try {
-            if (values.type === "Location" && !values.departmentId) {
-                toast.error("Please select a department for this location");
-                return;
-            }
-            
             onSubmit(values);
-            toast.success(initialValues ? "Node updated successfully!" : "Node added successfully!");
+            form.reset();
+            toast.success("Node information saved successfully");
         } catch (error) {
-            console.error("Form submission error", error);
-            toast.error("Failed to submit the form. Please try again.");
+            toast.error("Failed to save node information");
         }
     };
 
@@ -228,12 +231,12 @@ export default function MapForm({ onSubmit, initialValues, buildingId, floor }: 
                     />
 
                     <div className="pt-4">
-                        <Button
+                        <ForwardedButton
                             type="submit"
                             className="w-full bg-primary hover:bg-chart-4 text-white hover:text-white"
                         >
                             {initialValues ? "Update Node" : "Add Node"}
-                        </Button>
+                        </ForwardedButton>
                     </div>
                 </form>
             </Form>

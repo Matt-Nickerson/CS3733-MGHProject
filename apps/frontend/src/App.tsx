@@ -1,14 +1,11 @@
 import React from 'react';
 import { RouterProvider } from 'react-router-dom';
 import { router } from './routes.tsx';
-import {AuthProvider} from './Context/AuthContext.tsx';
-import { ClerkProvider } from "@clerk/clerk-react";
 
+// For testing purposes, we'll support both floor plan and map editor functionality
 function App() {
     return (
-        <AuthProvider>
             <RouterProvider router={router} />
-        </AuthProvider>
     );
 }
 

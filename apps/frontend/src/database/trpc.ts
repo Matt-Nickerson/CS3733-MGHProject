@@ -1,16 +1,30 @@
-import { createTRPCContext } from '@trpc/tanstack-react-query';
+import { createTRPCReact } from '@trpc/react-query';
 import { createTRPCClient, httpBatchLink } from '@trpc/client';
 import { QueryClient } from '@tanstack/react-query';
-import type { appRouter } from '../../../backend/src/app';
+import type { AppRouter } from '../../../apps/backend/src/app';
 
+// Create a new QueryClient instance
 export const queryClient = new QueryClient();
 
-export const trpcClient = createTRPCClient<typeof appRouter>({
+// Create the tRPC client
+export const trpcClient = createTRPCClient<AppRouter>({
     links: [
         httpBatchLink({
-            url: '/api', // Express server
+            url: '/api', // Express server endpoint
         }),
     ],
 });
 
-export const { TRPCProvider, useTRPC, useTRPCClient } = createTRPCContext<typeof appRouter>();
+// Export the tRPC React hooks
+export const trpc = createTRPCReact<AppRouter>();
+
+// Backward compatibility for components still using the old API
+// @deprecated - Use trpc instead
+export const useTRPC = () => trpc;
+
+// Create a context wrapper for compatibility
+export const createTRPCContext = () => ({
+    TRPCProvider: trpc.Provider,
+    useTRPC: () => trpc,
+    useTRPCClient: () => trpcClient
+});
