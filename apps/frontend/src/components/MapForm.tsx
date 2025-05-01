@@ -59,11 +59,11 @@ const ForwardedButton = forwardRef<HTMLButtonElement, React.ComponentProps<typeo
 export default function MapForm({ onSubmit, initialValues, buildingId, floor }: MapFormProps) {
     const trpc = useTRPC();
     
-    const departmentsQuery = useQuery(
-        trpc.mapEditor.getDepartmentsByBuildingAndFloor.queryOptions({
+    const departmentsQuery = trpc.mapEditor.getDepartmentsByBuildingAndFloor.useQuery(
+        {
             buildingId: buildingId || 0,
             floor: floor || 0,
-        }),
+        },
         {
             enabled: !!buildingId && !!floor
         }

@@ -73,9 +73,7 @@ const MapEditor = () => {
     const [selectedNode, setSelectedNode] = useState<Node | null>(null);
     const edgeStartRef = useRef<Node | null>(null);
     
-    const setFloorMap = useMutation(
-        trpc.mapEditor.sendFloorMap.mutationOptions()
-    );
+    const setFloorMap = trpc.mapEditor.sendFloorMap.useMutation();
 
     const handleSaveMap = async () => {
         try {
@@ -123,11 +121,11 @@ const MapEditor = () => {
         }
     };
 
-    const fetchFloorMap = useQuery(
-        trpc.mapEditor.getFloorMap.queryOptions({
+    const fetchFloorMap = trpc.mapEditor.getFloorMap.useQuery(
+        {
             buildingId: Number(building),
             floor: Number(form?.floor ?? 1),
-        }),
+        },
         {
             enabled: !!building && !!form?.floor
         }
