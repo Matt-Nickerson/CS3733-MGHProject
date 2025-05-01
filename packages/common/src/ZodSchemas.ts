@@ -21,7 +21,7 @@ export const searchInput = z.object({
 })
 
 export const searchOutput = z.object({
-    toParking: z.array(pNodeZod),
+    toParking: z.array(pNodeZod).nullable(),
     toDepartment: z.array(pNodeZod),
 })
 
