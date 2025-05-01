@@ -263,6 +263,7 @@ const FloorPlan = () => {
     });
 
     useEffect(() => {
+        console.log("Search results:", search.data);
         if (search.data) {
             // Get the two path arrays
             const toParkingNodes = search.data.path.toParking || [];
@@ -315,18 +316,28 @@ const FloorPlan = () => {
             queryClient.invalidateQueries();
 
             const directionsService = new google.maps.DirectionsService();
-            let address = {lat: 42.3262940433051, lng: -71.1495987024141};
+            //tempaddr used because useStates dont update variables fast enough, address useState passed to backend
+            let tempAddr = {lat: 42.09263772658629, lng: -71.26603830263363}
             if(form.building ==  "20 Patriot Place"){
-                address = {lat: 42.09263772658629, lng: -71.26603830263363};
+                setAddress({lat: 42.09252289293114, lng: -71.2665262516987});
+                tempAddr = {lat: 42.09252289293114, lng: -71.2665262516987};
             }else if(form.building ==  "22 Patriot Place"){
-                address = {lat: 42.09251994541246, lng: -71.26653442087988};
+                setAddress({lat: 42.09252289293114, lng: -71.2665262516987});
+                tempAddr = {lat: 42.09252289293114, lng: -71.2665262516987};
             }else if(form.building ==  "Faulkner Hospital"){
-                address = {lat: 42.30118405913063, lng: -71.12763594431938};
+                setAddress({lat: 42.3012168, lng: -71.12762714});
+                tempAddr = {lat: 42.3012168, lng: -71.12762714};
+            }else if(form.building ==  "Chestnut Hill Medical Center"){
+                setAddress({lat: 42.3262626, lng: -71.14951471});
+                tempAddr = {lat: 42.3262626, lng: -71.14951471};
+            }else if(form.building ==  "Main Campus"){
+                setAddress({lat: 42.33532599, lng: -71.10608207});
+                tempAddr = {lat: 42.33532599, lng: -71.10608207};
             }
             directionsService.route(
                 {
                     origin: form.location,
-                    destination: address,
+                    destination: tempAddr,
                     travelMode: travelMode,
                 },
                 (result, status) => {
@@ -336,6 +347,7 @@ const FloorPlan = () => {
                         const Mapsinstructions = leg.steps.map(step => step.instructions);
                         setInstructions(Mapsinstructions);
                         setEndMapsLocation(leg.end_location);
+                        console.log(address);
 
                         const route = result.routes[0];
                         const bounds = new google.maps.LatLngBounds();
