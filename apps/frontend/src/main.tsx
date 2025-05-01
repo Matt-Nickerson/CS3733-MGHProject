@@ -2,7 +2,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App.tsx';
 import './styles.css';
-import { TRPCProvider, trpcClient, queryClient } from '../src/database/trpc.ts';
+import { trpc, trpcClient, queryClient } from '../src/database/trpc.ts';
 import { QueryClientProvider } from '@tanstack/react-query';
 
 import {AuthProvider} from './Context/AuthContext.tsx';
@@ -16,9 +16,9 @@ ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
         <ClerkProvider publishableKey={clerkPublishableKey}>
         <AuthProvider>
         <QueryClientProvider client={queryClient}>
-            <TRPCProvider trpcClient={trpcClient} queryClient={queryClient}>
+            <trpc.Provider client={trpcClient} queryClient={queryClient}>
                 <App />
-            </TRPCProvider>
+            </trpc.Provider>
         </QueryClientProvider>
         </AuthProvider>
         </ClerkProvider>

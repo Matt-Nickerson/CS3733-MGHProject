@@ -1,16 +1,25 @@
-import { createTRPCContext } from '@trpc/tanstack-react-query';
-import { createTRPCClient, httpBatchLink } from '@trpc/client';
+import { createTRPCReact } from '@trpc/react-query';
+import { httpBatchLink } from '@trpc/client';
 import { QueryClient } from '@tanstack/react-query';
 import type { appRouter } from '../../../backend/src/app';
 
-export const queryClient = new QueryClient();
-
-export const trpcClient = createTRPCClient<typeof appRouter>({
-    links: [
-        httpBatchLink({
-            url: '/api', // Express server
-        }),
-    ],
+// Create the React Query client
+export const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      refetchOnWindowFocus: false,
+    },
+  },
 });
 
-export const { TRPCProvider, useTRPC, useTRPCClient } = createTRPCContext<typeof appRouter>();
+// Create the TRPC client
+export const trpc = createTRPCReact<typeof appRouter>();
+
+// Create a TRPC client for provider
+export const trpcClient = trpc.createClient({
+  links: [
+    httpBatchLink({
+      url: '/api',
+    }),
+  ],
+});
