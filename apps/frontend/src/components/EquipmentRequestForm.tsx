@@ -24,8 +24,7 @@ import 'react-datepicker/dist/react-datepicker.css';
 import { DatetimePicker } from "@/components/ui/datetimepicker.tsx"
 import { Input } from "@/components/ui/input"
 import { Checkbox } from "@/components/ui/checkbox"
-import { queryClient, useTRPC } from "@/database/trpc.ts"
-import {useMutation, useQuery} from '@tanstack/react-query'
+import { trpc } from "@/database/trpc.ts"
 
 const MGBHospitals = ["Brigham and Women's Main Hospital", "Faulkner Hospital", "Dana-Farber Brigham Cancer Center", "Hale Building", "221 Longwood",
     "Chestnut Hill Healthcare Center", "Foxborough", "Pembroke", "Westwood", "Harbor Medical Associates", "Dana-Farber at South Shore Health", "Dana-Farber at Foxborough", "Dana-Farber at Chestnut Hill", "Dana-Farber at Milford"]
@@ -45,16 +44,14 @@ export default function EquipmentRequestForm({  onFormSubmit, onSuccess}: {
     onFormSubmit?: (data: z.infer<typeof formSchema>) => void;
     onSuccess?: () => void;
 }) {
-    const trpc = useTRPC()
-    const addReq = useMutation(trpc.service.addEquipmentDeliveryRequest.mutationOptions({
+    // Using direct TRPC hooks
+    const addReq = trpc.service.addEquipmentDeliveryRequest.useMutation({
         onSuccess: () => {
             onSuccess?.();
         }
-    }))
+    });
 
-    const listofEmployees = useQuery(trpc.employee.getEmployee.queryOptions());
-
-
+    const listofEmployees = trpc.employee.getEmployee.useQuery();
 
     const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),
@@ -245,5 +242,4 @@ export default function EquipmentRequestForm({  onFormSubmit, onSuccess}: {
             </Form>
         </div>
     );
-
 }

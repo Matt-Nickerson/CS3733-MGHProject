@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { useQuery } from '@tanstack/react-query'
-import { useTRPC } from "@/database/trpc"
+import { trpc } from "@/database/trpc"
 import { Badge } from "@/components/ui/badge";
 import {
     Card,

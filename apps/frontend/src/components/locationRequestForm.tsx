@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
-import { useQuery } from '@tanstack/react-query';
-import { useTRPC } from '../database/trpc.ts';
+import { trpc } from '../database/trpc.ts';
 import { pNodeDTO } from "../../../../share/types.ts";
 
 const buildings = ["20 Patriot Place", "22 Patriot Place", "Chestnut Hill Medical Center", "Faulkner Hospital"];
@@ -22,8 +21,6 @@ type LocationRequestFormProps = {
 
 // ✏️ Updated function to accept initialForm
 export default function LocationRequestForm({ onSubmit, initialForm }: LocationRequestFormProps) {
-    const trpc = useTRPC();
-
     const [MGBHospitals, SetMGBHospitals] = useState([
         "Reception",
     ]);
@@ -38,7 +35,8 @@ export default function LocationRequestForm({ onSubmit, initialForm }: LocationR
         }
     );
 
-    const nodesQuery = useQuery(trpc.mapInfoRouter.mapInfo.queryOptions({ buildingName: form.building }));
+    // Changed to use direct TRPC hook instead of useQuery with queryOptions
+    const nodesQuery = trpc.mapInfoRouter.mapInfo.useQuery({ buildingName: form.building });
 
     useEffect(() => {
         if (nodesQuery.data) {

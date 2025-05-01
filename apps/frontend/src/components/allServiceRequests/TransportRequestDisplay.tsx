@@ -12,8 +12,7 @@ import {
 import {Button} from "@/components/ui/button";
 import { Input } from "@/components/ui/input"
 import { useState } from "react"
-import { useQuery } from '@tanstack/react-query'
-import { useTRPC } from "@/database/trpc"
+import { trpc } from "@/database/trpc"
 import { Badge } from "@/components/ui/badge"
 import {
     Card, CardContent,
@@ -39,12 +38,12 @@ export default function TransportRequestDisplay() {
         status: string;
     };
 
-    const trpc = useTRPC();
-    const requestsTransport = useQuery(trpc.service.getExternalTransportationRequests.queryOptions({}));
-    const requestsSecurity = useQuery(trpc.service.getSecurityRequests.queryOptions({}));
-    const requestsEquipment = useQuery(trpc.service.getEquipmentDeliveryRequests.queryOptions({}));
-    const requestsLanguage = useQuery(trpc.service.getLanguageRequests.queryOptions({}));
-    const listofEmployees = useQuery(trpc.employee.getEmployee.queryOptions());
+    // Using direct TRPC query hooks
+    const requestsTransport = trpc.service.getExternalTransportationRequests.useQuery();
+    const requestsSecurity = trpc.service.getSecurityRequests.useQuery();
+    const requestsEquipment = trpc.service.getEquipmentDeliveryRequests.useQuery();
+    const requestsLanguage = trpc.service.getLanguageRequests.useQuery();
+    const listofEmployees = trpc.employee.getEmployee.useQuery();
 
     function getEmployeeName(id: number): string {
         return listofEmployees.data?.find(emp => emp.id === id)?.name ?? "Unknown";

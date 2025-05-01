@@ -6,9 +6,7 @@ import { Button } from "@/components/ui/button"
 import {Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage,} from "@/components/ui/form"
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem,} from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
-import {queryClient, useTRPC} from "@/database/trpc.ts";
-import { useMutation, useQuery } from '@tanstack/react-query';
-import { useQueryClient } from '@tanstack/react-query';
+import { trpc } from "@/database/trpc.ts";
 
 
 const MGBHospitals = ["Brigham and Women's Main Hospital", "Faulkner Hospital", "Dana-Farber Brigham Cancer Center", "Hale Building", "221 Longwood",
@@ -28,16 +26,15 @@ export default function SecurityRequestForm({  onFormSubmit, onSuccess}: {
     onSuccess?: () => void;
 }) {
 
-
-    const trpc = useTRPC();
-    const addReq = useMutation(trpc.service.addSecurityRequest.mutationOptions({
+    // Using direct TRPC hooks
+    const addReq = trpc.service.addSecurityRequest.useMutation({
         onSuccess: (data) => {
             onSuccess?.();
         }
-    }))
-    const listofEmployees = useQuery(trpc.employee.getEmployee.queryOptions());
-
-
+    });
+    
+    const listofEmployees = trpc.employee.getEmployee.useQuery();
+    const utils = trpc.useContext();
 
     const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),
@@ -57,7 +54,9 @@ export default function SecurityRequestForm({  onFormSubmit, onSuccess}: {
             additionalNotes: values.additionalNotes,
             priority: values.priority,
         });
-        queryClient.invalidateQueries({ queryKey: ['getSecurityRequests'] });
+        
+        // Invalidate queries using TRPC utilities
+        utils.service.getSecurityRequests.invalidate();
         onFormSubmit?.(values);
     }
 

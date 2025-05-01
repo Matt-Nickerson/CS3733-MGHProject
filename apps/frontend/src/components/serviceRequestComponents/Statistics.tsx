@@ -2,16 +2,15 @@ import { useState } from "react";
 import { CheckCircle, Clock } from "lucide-react";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { useTRPC } from "@/database/trpc.ts";
-import { useQuery } from "@tanstack/react-query";
+import { trpc } from "@/database/trpc.ts";
 import MiniChart from "@/components/serviceRequestComponents/chart.tsx";
 
 export default function MiniDashboard() {
-    const trpc = useTRPC();
-    const requestsTransport = useQuery(trpc.service.getExternalTransportationRequests.queryOptions({}));
-    const requestsSecurity = useQuery(trpc.service.getSecurityRequests.queryOptions({}));
-    const requestsEquipment = useQuery(trpc.service.getEquipmentDeliveryRequests.queryOptions({}));
-    const requestsLanguage = useQuery(trpc.service.getLanguageRequests.queryOptions({}));
+    // Using direct TRPC query hooks
+    const requestsTransport = trpc.service.getExternalTransportationRequests.useQuery();
+    const requestsSecurity = trpc.service.getSecurityRequests.useQuery();
+    const requestsEquipment = trpc.service.getEquipmentDeliveryRequests.useQuery();
+    const requestsLanguage = trpc.service.getLanguageRequests.useQuery();
 
     // Combine all fetched requests into one array
     const combinedRequests = [

@@ -3,8 +3,7 @@ import React from "react";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import TransportRequest from "../routes/serviceRequest.tsx"
-import { useMutation } from '@tanstack/react-query';
-import { useTRPC } from '../database/trpc.ts';
+import { trpc } from '../database/trpc.ts';
 import {exportPriority} from "../../../backend/src/routes/serviceRouter.ts";
 
 const MGBHospitals = ["Brigham and Women's Main Hospital", "Faulkner Hospital", "Dana-Farber Brigham Cancer Center", "Hale Building", "221 Longwood",
@@ -28,8 +27,9 @@ export default function TransportRequestForm({ onSubmit }: { onSubmit: (data: {
         dropoffTransport: "",
         additionalNotes: "",
     });
-    const trpc = useTRPC();
-    const addReq = useMutation(trpc.service.addTransportationRequest.mutationOptions())
+    
+    // Using direct TRPC mutation hook
+    const addReq = trpc.service.addTransportationRequest.useMutation();
     const [submittedRequests, setSubmittedRequests] = useState<typeof form[]>([]);
 
     const handleSelectChange = (event:ChangeEvent<HTMLSelectElement>) => {
@@ -89,7 +89,7 @@ export default function TransportRequestForm({ onSubmit }: { onSubmit: (data: {
             additionalNotes: finalForm.additionalNotes,
             employee: "Test",
             priority: "Low"
-        })
+        });
         onSubmit(finalForm);
 
         console.log("Form submitted successfully.", form);

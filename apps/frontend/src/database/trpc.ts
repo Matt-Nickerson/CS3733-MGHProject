@@ -23,3 +23,6 @@ export const trpcClient = trpc.createClient({
     }),
   ],
 });
+
+// Note: The backward compatibility layer (useTRPC function) has been removed - 
+// pls pls make sure to use direct TRPC hooks (trpc.router.procedure.useQuery/useMutation)

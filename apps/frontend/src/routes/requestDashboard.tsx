@@ -1,23 +1,23 @@
 import React from "react";
 import {useState} from "react";
 import Layout from "../components/Layout";
-import { useQuery } from '@tanstack/react-query';
-import {useTRPC} from "../database/trpc.ts";
+import { trpc } from "../database/trpc.ts";
 import TransportRequestDisplay from "../components/allServiceRequests/TransportRequestDisplay.tsx";
+import EquipmentRequestDisplay from "../components/allServiceRequests/EquipmentRequestDisplay.tsx"
+import SecurityRequestDisplay from "../components/allServiceRequests/SecurityRequestDisplay.tsx"
+import LanguageRequestDisplay from "../components/allServiceRequests/LanguageRequestDisplay.tsx"
 
+export const RequestDashboard = () => {
+    const [activeTab, setActiveTab] = useState('transport');
 
-const requestDashboard = () => {
+    // Use direct TRPC hooks for queries
+    const transportRequests = trpc.service.getExternalTransportationRequests.useQuery();
+    const securityRequests = trpc.service.getSecurityRequests.useQuery();
+    const equipmentRequests = trpc.service.getEquipmentDeliveryRequests.useQuery();
+    const languageRequests = trpc.service.getLanguageRequests.useQuery();
 
-    //list of transport request options
-    type TransportRequest = {
-        employeeName: string;
-        patientName: string;
-        priority: string;
-        pickupTime: Date;
-        transportType: string;
-        pickupTransport: string;
-        dropoffTransport: string;
-        additionalNotes: string;
+    const handleDeleteRequest = (id: number) => {
+        console.log(`Request with ID ${id} deleted`);
     };
 
     return (
@@ -34,5 +34,4 @@ const requestDashboard = () => {
     );
 };
 
-
-export default requestDashboard;
+export default RequestDashboard;

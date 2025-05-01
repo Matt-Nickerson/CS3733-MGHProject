@@ -8,8 +8,7 @@ import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem,} from "@
 import { Textarea } from "@/components/ui/textarea"
 import {DatetimePicker} from "@/components/ui/datetimepicker"
 import { Input } from "@/components/ui/input"
-import {queryClient, useTRPC} from "@/database/trpc.ts";
-import {useMutation, useQuery} from '@tanstack/react-query';
+import { trpc } from "@/database/trpc.ts";
 import ReactDatePicker from "react-datepicker";
 import 'react-datepicker/dist/react-datepicker.css';
 
@@ -33,14 +32,13 @@ export default function LanguageRequestForm ({  onFormSubmit, onSuccess}: {
     onSuccess?: () => void;
 }) {
 
-    const trpc = useTRPC();
-    const addReq = useMutation(trpc.service.addLanguageRequest.mutationOptions({
+    const addReq = trpc.service.addLanguageRequest.useMutation({
         onSuccess: (data) => {
             onSuccess?.();
         }
-    }))
-    const listofEmployees = useQuery(trpc.employee.getEmployee.queryOptions());
-
+    });
+    
+    const listofEmployees = trpc.employee.getEmployee.useQuery();
 
     const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),
