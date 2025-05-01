@@ -7,8 +7,11 @@ import { SearchSystem } from "./algos/SearchSystem.ts";
 import { pNodeDTO } from "../../../../share/types.ts";
 import PrismaClient from "../bin/prisma-client.ts";
 import { DFS } from "./algos/DFS.ts";
-import { pNodeZT, searchInput, searchOutput } from "common/src/ZodSchemas.ts";
-
+import {
+  pNodeZT,
+  searchInput,
+  searchOutput,
+} from "../../../../packages/common/src/ZodSchemas.ts";
 export const searchRouter = t.router({
   getPath: t.procedure.input(searchInput).query(async ({ input }) => {
     try {
@@ -38,11 +41,42 @@ export const searchRouter = t.router({
       );
 
       const returnPaths = searchOutput.parse(paths);
-      const pNodeZTs = [...returnPaths.toParking, ...returnPaths.toDepartment];
+      // Handle nullable toParking array
+      const pNodeZTs = [
+        ...(returnPaths.toParking || []),
+        ...returnPaths.toDepartment,
+      ];
+
+      // Add coordinate validation to ensure lat/lng are in correct ranges
+      const validatedPaths = {
+        toParking: returnPaths.toParking
+          ? returnPaths.toParking.map((node) => validateCoordinates(node))
+          : null,
+        toDepartment: returnPaths.toDepartment.map((node) =>
+          validateCoordinates(node),
+        ),
+      };
 
       //////////////////////////////////////////////////////////////////////////////////////
       // SKIPPER'S WACK AH CODE STARTS HERE
       type Direction = string;
+
+      function validateCoordinates(node: pNodeZT): pNodeZT {
+        // Latitude should be between -90 and 90
+        // Longitude should be between -180 and 180
+        const isLatitudeSwapped = Math.abs(node.latitude) > 90;
+
+        if (isLatitudeSwapped) {
+          console.log(`Fixing swapped coordinates in node ${node.id}`);
+          return {
+            ...node,
+            latitude: node.longitude,
+            longitude: node.latitude,
+          };
+        }
+
+        return node;
+      }
 
       function getWalkingDirections(pNodeZTs: pNodeZT[]): Direction[] {
         const directions: Direction[] = [];
@@ -113,7 +147,7 @@ export const searchRouter = t.router({
       //////////////////////////////////////////////////////////////////////////////////////
 
       return {
-        path: returnPaths,
+        path: validatedPaths,
         directions: dirs,
       };
     } catch (error) {
