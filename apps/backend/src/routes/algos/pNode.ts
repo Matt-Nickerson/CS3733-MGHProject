@@ -14,19 +14,19 @@ export class pNode {
   constructor(
     id: number,
     longitude: number,
-    lattitude: number,
+    latitude: number,
     description: string,
     floor: number,
   );
   constructor(
     id: number,
-    longitute?: number,
-    lattitute?: number,
+    longitude?: number,
+    latitude?: number,
     description?: string,
     floor?: number,
   ) {
-    this.longitude = longitute ?? -1;
-    this.latitude = lattitute ?? -1;
+    this.longitude = longitude ?? -1;
+    this.latitude = latitude ?? -1;
     this.description = description ?? "";
     this.id = id;
     this.neighbors = [];
@@ -99,10 +99,14 @@ export class pNode {
     for (let neighbor of neighborNodes) {
       const newNode = new pNode(
         neighbor.id,
-        neighbor.lat,
         neighbor.long,
+        neighbor.lat,
         neighbor.description,
         0,
+      );
+
+      console.log(
+        `Added neighbor node ${neighbor.id} with coordinates: longitude=${neighbor.long}, latitude=${neighbor.lat}`,
       );
       this.neighbors.push(newNode);
     }
