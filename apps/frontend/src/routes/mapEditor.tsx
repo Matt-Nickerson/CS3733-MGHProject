@@ -2,16 +2,20 @@ import React, { useRef, useEffect, useState } from 'react';
 import NewNavbar from "../components/NewNavbar.tsx";
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { useTRPC } from '../database/trpc.ts';
+import { queryClient } from '../database/trpc.ts';
 import MapEditorSelectForm from '../components/MapEditorSelectForm.tsx';
 import { overlays } from "@/constants.tsx";
 import { formSchema } from "../components/MapEditorSelectForm.tsx";
 import { HelpDialog } from "../components/helpDialog.tsx";
 import { Button } from "@/components/ui/button";
 import MapForm from "../components/MapForm.tsx";
+import { NavLink } from "react-router-dom";
 import {
     AlertDialog,
     AlertDialogContent,
     AlertDialogTrigger,
+    AlertDialogTitle,
+    AlertDialogDescription,
 } from "@/components/ui/alertdialog";
 import {
     Alert,
@@ -50,6 +54,7 @@ type Department = {
 
 const MapEditor = () => {
     const trpc = useTRPC();
+    
     const mapRef = useRef<HTMLDivElement | null>(null);
     const mapInstance = useRef<google.maps.Map>();
     const [imageIndex, setImageIndex] = useState(0);
@@ -67,9 +72,10 @@ const MapEditor = () => {
     const [hasInitialized, setHasInitialized] = useState(false);
     const [selectedNode, setSelectedNode] = useState<Node | null>(null);
     const edgeStartRef = useRef<Node | null>(null);
+    
     const setFloorMap = useMutation(
         trpc.mapEditor.sendFloorMap.mutationOptions()
-    )
+    );
 
     const handleSaveMap = async () => {
         try {
@@ -117,11 +123,15 @@ const MapEditor = () => {
         }
     };
 
-    const fetchFloorMap = useQuery(trpc.mapEditor.getFloorMap.queryOptions({
-        buildingId: Number(building),
-        floor: Number(form?.floor ?? 1),
-
-    }));
+    const fetchFloorMap = useQuery(
+        trpc.mapEditor.getFloorMap.queryOptions({
+            buildingId: Number(building),
+            floor: Number(form?.floor ?? 1),
+        }),
+        {
+            enabled: !!building && !!form?.floor
+        }
+    );
 
     const handleMarkerDragEnd = (nodeId: number, marker: google.maps.marker.AdvancedMarkerElement) => {
         const newPosition = marker.position;
@@ -177,17 +187,45 @@ const MapEditor = () => {
                 });
 
                 if (marker) {
-                    const content = `
-                    <div class="p-2">
-                        <p><strong>Type:</strong> ${clickedNode.type}</p>
-                        <p><strong>Suite/Room:</strong> ${clickedNode.suite || 'N/A'}</p>
-                        ${clickedNode.type === 'Location' && clickedNode.departmentId ?
-                        `<p><strong>Department:</strong> ${getDepartmentName(clickedNode.departmentId)}</p>` : ''}
-                        <p><strong>Description:</strong> ${clickedNode.description || 'N/A'}</p>
-                        <p><strong>Outdoor Location:</strong> ${clickedNode.outside ? 'Yes' : 'No'}</p>
-                        <p><strong>ID:</strong> ${clickedNode.id}</p>
-                    </div>
-                `;
+                    const content = document.createElement("div");
+                    content.className = "p-2";
+                    
+                    const title = document.createElement("h3");
+                    title.className = "font-bold";
+                    title.textContent = `Node ID: ${clickedNode.id}`;
+                    
+                    const suite = document.createElement("p");
+                    suite.textContent = `Suite: ${clickedNode.suite || 'Not set'}`;
+                    
+                    const type = document.createElement("p");
+                    type.textContent = `Type: ${clickedNode.type}`;
+                    
+                    const description = document.createElement("p");
+                    description.textContent = `Description: ${clickedNode.description || 'Not set'}`;
+                    
+                    if (clickedNode.type === 'Location' && clickedNode.departmentId) {
+                        const department = document.createElement("p");
+                        department.textContent = `Department: ${getDepartmentName(clickedNode.departmentId)}`;
+                        content.appendChild(department);
+                    }
+                    
+                    const deleteButton = document.createElement("button");
+                    deleteButton.className = "mt-2 px-2 py-1 bg-red-500 text-white rounded hover:bg-red-600";
+                    deleteButton.textContent = "Delete Node";
+                    deleteButton.onclick = () => {
+                        setNodes(prev => prev.filter(n => n.id !== clickedNode.id));
+                        setEdges(prev => prev.filter(edge => 
+                            edge.fromNodeId !== clickedNode.id && edge.toNodeId !== clickedNode.id
+                        ));
+                        infoWindow.close();
+                    };
+
+                    content.appendChild(title);
+                    content.appendChild(suite);
+                    content.appendChild(type);
+                    content.appendChild(description);
+                    content.appendChild(deleteButton);
+
                     infoWindow.setContent(content);
                     infoWindow.open({
                         anchor: marker,
@@ -249,8 +287,6 @@ const MapEditor = () => {
         markersRef.current.forEach(marker => marker.setMap(null));
         markersRef.current = [];
 
-
-
         // Create new markers
         nodes.forEach(node => {
             const pinElement = document.createElement("div");
@@ -263,26 +299,22 @@ const MapEditor = () => {
             pinElement.appendChild(img);
 
             const marker = new AdvancedMarker({
-                position: { lat: node.x, lng: node.y },
                 map: mapInstance.current,
+                position: { lat: node.x, lng: node.y },
                 content: pinElement,
                 gmpDraggable: true,
             });
 
-            marker.addListener('dragend', () => {
-                const newPosition = marker.position;
-                if (newPosition) {
-                    setNodes(prev => prev.map(n =>
-                        n.id === node.id ? {
-                            ...n,
-                            x: newPosition.lat,
-                            y: newPosition.lng,
-                        } : n
-                    ));
-                }
+            marker.addListener("gmp-click", () => {
+                const clickedNode = nodes.find(n => n.id === node.id);
+                if (!clickedNode) return;
+                handleMarkerClick(clickedNode);
             });
 
-            marker.addListener('click', () => handleMarkerClick(node));
+            marker.addListener('dragend', () => {
+                handleMarkerDragEnd(node.id, marker);
+            });
+
             markersRef.current.push(marker);
         });
 
@@ -387,7 +419,6 @@ const MapEditor = () => {
 
         overlaysRef.current.forEach(o => o.setMap(null));
         overlaysRef.current = [];
-        console.log(overlaysRef.current);
         overlays[imageIndex].forEach((overlayData) => {
             const overlay = new google.maps.GroundOverlay(
                 overlayData.imageUrl,
@@ -397,12 +428,9 @@ const MapEditor = () => {
                 ), { clickable: true }
             );
             overlay.setMap(mapInstance.current);
-            console.log(imageIndex);
 
-            console.log(overlayData);
             overlay.addListener("dblclick", (e: google.maps.MapMouseEvent) => {
                 if (!e.latLng) return;
-                console.log(form?.floor)
                 setNodes(prev => [...prev, {
                     id: countRef.current--,
                     x: e.latLng.lat(),
@@ -438,6 +466,13 @@ const MapEditor = () => {
             document.removeEventListener('editNode', handleEditNode as EventListener);
         };
     }, []);
+
+    // Get department name function
+    const getDepartmentName = (departmentId: number): string => {
+        const departments = fetchFloorMap.data?.departments || [];
+        const department = departments.find(dept => dept.id === departmentId);
+        return department ? department.name : 'Unknown';
+    };
 
     return (
         <div id="floorplan" className="relative w-full h-screen overflow-hidden">
@@ -499,6 +534,10 @@ const MapEditor = () => {
                         </Button>
                     </AlertDialogTrigger>
                     <AlertDialogContent className="sm:max-w-[425px]">
+                        <AlertDialogTitle>Select Location</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            Please select a building and floor to edit the map.
+                        </AlertDialogDescription>
                         <MapEditorSelectForm onSubmit={(form, ) => {
                             setForm(form);
 
@@ -543,12 +582,6 @@ function getImageFromNodeType(type: string): string {
         Parking: "/map-pins/ParkingIconNOBG.png",
     };
     return images[type] || "/map-pins/BasicLocationNOBG.png";
-}
-
-function getDepartmentName(departmentId: number): string {
-    const departments = fetchFloorMap.data?.departments || [];
-    const department = departments.find(dept => dept.id === departmentId);
-    return department ? department.name : 'Unknown';
 }
 
 export default MapEditor;
