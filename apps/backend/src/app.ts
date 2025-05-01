@@ -21,7 +21,7 @@ const appRouter = t.router({
   directories: directoriesRouter,
   search: searchRouter,
   mapEditor: mapEditorRouter,
-  mapInfoRouter: mapInfoRouter,
+  mapInfo: mapInfoRouter,
 });
 
 const app = express();
