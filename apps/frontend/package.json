@@ -43,6 +43,7 @@
         "axios": "^1.7.4",
         "class-variance-authority": "^0.7.1",
         "clsx": "^2.1.1",
+        "cmdk": "^1.1.1",
         "common": "*",
         "date-fns": "^2.28.0",
         "dotenv": "*",
@@ -50,6 +51,7 @@
         "framer-motion": "^12.9.2",
         "localforage": "^1.10.0",
         "lucide-react": "^0.503.0",
+        "mapbox-gl": "^3.11.1",
         "match-sorter": "^6.3.1",
         "next-themes": "^0.4.6",
         "react": "^18.2.0",
@@ -70,6 +72,7 @@
         "zod": "^3.24.2"
     },
     "devDependencies": {
+        "@types/mapbox-gl": "^3.4.1",
         "@types/node": "^22.14.1",
         "@types/papaparse": "^5.3.15",
         "@types/prop-types": "^15.7.5",
