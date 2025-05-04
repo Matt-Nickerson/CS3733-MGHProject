@@ -1,9 +1,8 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { z } from "zod";
-import { motion } from "framer-motion";
-import { Search, Phone, MapPin, Bot } from "lucide-react";
+import { Bot } from "lucide-react";
 
 import Layout from "../components/Layout";
 import { useTRPC } from "../database/trpc";
@@ -56,9 +55,11 @@ const DirectoryPage: React.FC = () => {
 
     const [chatOpen, setChatOpen] = useState(false);
     const [chatInput, setChatInput] = useState("");
+    const [chatHistory, setChatHistory] = useState<{ role: "user" | "assistant"; message: string }[]>([]);
     const [selectedDepartment, setSelectedDepartment] = useState<Department | null>(null);
     const [pendingLocationRequest, setPendingLocationRequest] = useState(false);
     const [searchTerm, setSearchTerm] = useState("");
+    const chatBoxRef = useRef<HTMLDivElement>(null);
 
     const { data: departmentsData } = useQuery(trpc.directories.getAllDepartments.queryOptions());
     const departmentsResult = departmentsData
@@ -81,14 +82,16 @@ const DirectoryPage: React.FC = () => {
 
     const handleChatInput = async (text: string) => {
         if (!text) return;
+        setChatHistory((prev) => [...prev, { role: "user", message: text }]);
+
         try {
             const result = await askMutation.mutateAsync({ message: text });
             const parsed: GPTResponse = JSON.parse(result.raw);
-            alert(parsed.reply);
+            setChatHistory((prev) => [...prev, { role: "assistant", message: parsed.reply }]);
 
             if (parsed.action === "selectDepartment" && parsed.params?.name) {
                 const match = departments.find(
-                    (d) => d.name.toLowerCase() === parsed.params!.name!.toLowerCase()
+                    (d) => d.name.trim().toLowerCase() === parsed.params!.name!.trim().toLowerCase()
                 );
                 if (match) setSelectedDepartment(match);
             }
@@ -103,7 +106,10 @@ const DirectoryPage: React.FC = () => {
             }
         } catch (err) {
             console.error("GPT error:", err);
-            alert("Sorry, I couldn't understand that.");
+            setChatHistory((prev) => [
+                ...prev,
+                { role: "assistant", message: "Sorry, I couldn't understand that." },
+            ]);
         }
     };
 
@@ -121,6 +127,10 @@ const DirectoryPage: React.FC = () => {
         }
     }, [chatInput]);
 
+    useEffect(() => {
+        chatBoxRef.current?.scrollIntoView({ behavior: "smooth" });
+    }, [chatHistory]);
+
     const startVoiceRecognition = () => {
         const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
 
@@ -130,11 +140,9 @@ const DirectoryPage: React.FC = () => {
         }
 
         const recognition = new SpeechRecognition();
-        recognition.lang = 'en-US';
+        recognition.lang = "en-US";
         recognition.interimResults = false;
         recognition.maxAlternatives = 1;
-
-        alert("Click OK to start speaking");
 
         recognition.onresult = (event: any) => {
             const spokenText = event.results[0][0].transcript;
@@ -164,17 +172,32 @@ const DirectoryPage: React.FC = () => {
                 </div>
 
                 {chatOpen && (
-                    <div className="fixed bottom-24 right-6 w-80 bg-white shadow-lg border rounded-lg p-4 z-50">
-                        <form onSubmit={handleSubmit} className="flex flex-col gap-2">
+                    <div className="fixed bottom-24 right-6 w-80 h-[500px] bg-white shadow-lg border rounded-lg flex flex-col overflow-hidden z-50">
+                        <div className="flex-1 overflow-y-auto p-3 space-y-2">
+                            {chatHistory.map((msg, idx) => (
+                                <div
+                                    key={idx}
+                                    className={`p-2 rounded-lg text-sm max-w-[80%] whitespace-pre-wrap ${
+                                        msg.role === "user"
+                                            ? "ml-auto bg-blue-100 text-right"
+                                            : "mr-auto bg-gray-100 text-left"
+                                    }`}
+                                >
+                                    {msg.message}
+                                </div>
+                            ))}
+                            <div ref={chatBoxRef} />
+                        </div>
+
+                        <form onSubmit={handleSubmit} className="p-3 border-t flex gap-2">
                             <Input
                                 value={chatInput}
                                 onChange={(e) => setChatInput(e.target.value)}
                                 placeholder="Ask about a department..."
+                                className="flex-1"
                             />
-                            <div className="flex gap-2">
-                                <Button type="submit" className="bg-blue-600 text-white flex-1">Ask</Button>
-                                <Button type="button" onClick={startVoiceRecognition} className="bg-gray-200 flex-1">Speak</Button>
-                            </div>
+                            <Button type="submit" className="bg-blue-600 text-white">Ask</Button>
+                            <Button type="button" onClick={startVoiceRecognition} className="bg-gray-200">🎤</Button>
                         </form>
                     </div>
                 )}
