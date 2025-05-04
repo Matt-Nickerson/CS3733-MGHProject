@@ -1893,6 +1893,70 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
+    ["@mapbox/jsonlint-lines-primitives", [\
+      ["npm:2.0.2", {\
+        "packageLocation": "./.yarn/cache/@mapbox-jsonlint-lines-primitives-npm-2.0.2-f48e04c479-5814e42fc4.zip/node_modules/@mapbox/jsonlint-lines-primitives/",\
+        "packageDependencies": [\
+          ["@mapbox/jsonlint-lines-primitives", "npm:2.0.2"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["@mapbox/mapbox-gl-supported", [\
+      ["npm:3.0.0", {\
+        "packageLocation": "./.yarn/cache/@mapbox-mapbox-gl-supported-npm-3.0.0-0dd620d48d-4e9641072e.zip/node_modules/@mapbox/mapbox-gl-supported/",\
+        "packageDependencies": [\
+          ["@mapbox/mapbox-gl-supported", "npm:3.0.0"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["@mapbox/point-geometry", [\
+      ["npm:0.1.0", {\
+        "packageLocation": "./.yarn/cache/@mapbox-point-geometry-npm-0.1.0-d0fd1852be-e4d8619085.zip/node_modules/@mapbox/point-geometry/",\
+        "packageDependencies": [\
+          ["@mapbox/point-geometry", "npm:0.1.0"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["@mapbox/tiny-sdf", [\
+      ["npm:2.0.6", {\
+        "packageLocation": "./.yarn/cache/@mapbox-tiny-sdf-npm-2.0.6-7a6b0597e9-cb272578a3.zip/node_modules/@mapbox/tiny-sdf/",\
+        "packageDependencies": [\
+          ["@mapbox/tiny-sdf", "npm:2.0.6"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["@mapbox/unitbezier", [\
+      ["npm:0.0.1", {\
+        "packageLocation": "./.yarn/cache/@mapbox-unitbezier-npm-0.0.1-4d3f0f5e22-97f39d4fbd.zip/node_modules/@mapbox/unitbezier/",\
+        "packageDependencies": [\
+          ["@mapbox/unitbezier", "npm:0.0.1"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["@mapbox/vector-tile", [\
+      ["npm:1.3.1", {\
+        "packageLocation": "./.yarn/cache/@mapbox-vector-tile-npm-1.3.1-c7cbcaf846-ffb271b95c.zip/node_modules/@mapbox/vector-tile/",\
+        "packageDependencies": [\
+          ["@mapbox/vector-tile", "npm:1.3.1"],\
+          ["@mapbox/point-geometry", "npm:0.1.0"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["@mapbox/whoots-js", [\
+      ["npm:3.1.0", {\
+        "packageLocation": "./.yarn/cache/@mapbox-whoots-js-npm-3.1.0-25c0fa7510-fe9e959a90.zip/node_modules/@mapbox/whoots-js/",\
+        "packageDependencies": [\
+          ["@mapbox/whoots-js", "npm:3.1.0"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
     ["@napi-rs/wasm-runtime", [\
       ["npm:0.2.9", {\
         "packageLocation": "./.yarn/cache/@napi-rs-wasm-runtime-npm-0.2.9-c773f845fc-1cc40b854b.zip/node_modules/@napi-rs/wasm-runtime/",\
@@ -5124,6 +5188,25 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
+    ["@types/geojson", [\
+      ["npm:7946.0.16", {\
+        "packageLocation": "./.yarn/cache/@types-geojson-npm-7946.0.16-7a73d95991-1ff24a288b.zip/node_modules/@types/geojson/",\
+        "packageDependencies": [\
+          ["@types/geojson", "npm:7946.0.16"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["@types/geojson-vt", [\
+      ["npm:3.2.5", {\
+        "packageLocation": "./.yarn/cache/@types-geojson-vt-npm-3.2.5-c10dbfd5e3-bfd9157c7d.zip/node_modules/@types/geojson-vt/",\
+        "packageDependencies": [\
+          ["@types/geojson-vt", "npm:3.2.5"],\
+          ["@types/geojson", "npm:7946.0.16"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
     ["@types/google-maps", [\
       ["npm:4.0.0", {\
         "packageLocation": "./.yarn/cache/@types-google-maps-npm-4.0.0-be082562af-f0cbfd59a1.zip/node_modules/@types/google-maps/",\
@@ -5194,6 +5277,37 @@ const RAW_RUNTIME_STATE =
         "packageDependencies": [\
           ["@types/keyv", "npm:3.1.4"],\
           ["@types/node", "npm:22.14.1"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["@types/mapbox-gl", [\
+      ["npm:3.4.1", {\
+        "packageLocation": "./.yarn/cache/@types-mapbox-gl-npm-3.4.1-039f44011a-475f48063a.zip/node_modules/@types/mapbox-gl/",\
+        "packageDependencies": [\
+          ["@types/mapbox-gl", "npm:3.4.1"],\
+          ["@types/geojson", "npm:7946.0.16"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["@types/mapbox__point-geometry", [\
+      ["npm:0.1.4", {\
+        "packageLocation": "./.yarn/cache/@types-mapbox__point-geometry-npm-0.1.4-5fa761d79c-670191664e.zip/node_modules/@types/mapbox__point-geometry/",\
+        "packageDependencies": [\
+          ["@types/mapbox__point-geometry", "npm:0.1.4"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["@types/mapbox__vector-tile", [\
+      ["npm:1.3.4", {\
+        "packageLocation": "./.yarn/cache/@types-mapbox__vector-tile-npm-1.3.4-fe276c6c9b-082907ed9c.zip/node_modules/@types/mapbox__vector-tile/",\
+        "packageDependencies": [\
+          ["@types/mapbox__vector-tile", "npm:1.3.4"],\
+          ["@types/geojson", "npm:7946.0.16"],\
+          ["@types/mapbox__point-geometry", "npm:0.1.4"],\
+          ["@types/pbf", "npm:3.0.5"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -5269,6 +5383,15 @@ const RAW_RUNTIME_STATE =
         "packageLocation": "./.yarn/cache/@types-parse-json-npm-4.0.2-f87f65692e-b1b863ac34.zip/node_modules/@types/parse-json/",\
         "packageDependencies": [\
           ["@types/parse-json", "npm:4.0.2"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["@types/pbf", [\
+      ["npm:3.0.5", {\
+        "packageLocation": "./.yarn/cache/@types-pbf-npm-3.0.5-be36bd95c4-c32348c6c8.zip/node_modules/@types/pbf/",\
+        "packageDependencies": [\
+          ["@types/pbf", "npm:3.0.5"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -5445,6 +5568,16 @@ const RAW_RUNTIME_STATE =
           ["@types/methods", "npm:1.1.4"],\
           ["@types/node", "npm:22.14.1"],\
           ["form-data", "npm:4.0.2"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["@types/supercluster", [\
+      ["npm:7.1.3", {\
+        "packageLocation": "./.yarn/cache/@types-supercluster-npm-7.1.3-79beee5ea1-0d55dad98d.zip/node_modules/@types/supercluster/",\
+        "packageDependencies": [\
+          ["@types/supercluster", "npm:7.1.3"],\
+          ["@types/geojson", "npm:7946.0.16"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -6750,6 +6883,15 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
+    ["cheap-ruler", [\
+      ["npm:4.0.0", {\
+        "packageLocation": "./.yarn/cache/cheap-ruler-npm-4.0.0-7bbbe67181-0dab0383f7.zip/node_modules/cheap-ruler/",\
+        "packageDependencies": [\
+          ["cheap-ruler", "npm:4.0.0"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
     ["check-error", [\
       ["npm:2.1.1", {\
         "packageLocation": "./.yarn/cache/check-error-npm-2.1.1-34e4ef357e-979f13ecca.zip/node_modules/check-error/",\
@@ -6927,6 +7069,36 @@ const RAW_RUNTIME_STATE =
         "packageLocation": "./.yarn/cache/clsx-npm-2.1.1-96125b98be-c4c8eb865f.zip/node_modules/clsx/",\
         "packageDependencies": [\
           ["clsx", "npm:2.1.1"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["cmdk", [\
+      ["npm:1.1.1", {\
+        "packageLocation": "./.yarn/cache/cmdk-npm-1.1.1-74d5ea4bf9-5605ac4396.zip/node_modules/cmdk/",\
+        "packageDependencies": [\
+          ["cmdk", "npm:1.1.1"]\
+        ],\
+        "linkType": "SOFT"\
+      }],\
+      ["virtual:d3996bc66f5a97675d735c6457b44af0f25df32a5e5981f61ff7f22e93004839ccc5d56298eff651f971a908820429de35800a3f2669be95e1c0f6bb82e8a700#npm:1.1.1", {\
+        "packageLocation": "./.yarn/__virtual__/cmdk-virtual-b853bb1715/0/cache/cmdk-npm-1.1.1-74d5ea4bf9-5605ac4396.zip/node_modules/cmdk/",\
+        "packageDependencies": [\
+          ["cmdk", "virtual:d3996bc66f5a97675d735c6457b44af0f25df32a5e5981f61ff7f22e93004839ccc5d56298eff651f971a908820429de35800a3f2669be95e1c0f6bb82e8a700#npm:1.1.1"],\
+          ["@radix-ui/react-compose-refs", "virtual:624490208d886a4808526ad3824459635558a1f5043a90ae645e4df0a6c7121f79c05cd8891c49aa70367486e2d5a0bb24ce6330396353fcc18fa2768e4c9bbe#npm:1.1.2"],\
+          ["@radix-ui/react-dialog", "virtual:d3996bc66f5a97675d735c6457b44af0f25df32a5e5981f61ff7f22e93004839ccc5d56298eff651f971a908820429de35800a3f2669be95e1c0f6bb82e8a700#npm:1.1.11"],\
+          ["@radix-ui/react-id", "virtual:624490208d886a4808526ad3824459635558a1f5043a90ae645e4df0a6c7121f79c05cd8891c49aa70367486e2d5a0bb24ce6330396353fcc18fa2768e4c9bbe#npm:1.1.1"],\
+          ["@radix-ui/react-primitive", "virtual:624490208d886a4808526ad3824459635558a1f5043a90ae645e4df0a6c7121f79c05cd8891c49aa70367486e2d5a0bb24ce6330396353fcc18fa2768e4c9bbe#npm:2.1.0"],\
+          ["@types/react", "npm:19.1.2"],\
+          ["@types/react-dom", "virtual:d3996bc66f5a97675d735c6457b44af0f25df32a5e5981f61ff7f22e93004839ccc5d56298eff651f971a908820429de35800a3f2669be95e1c0f6bb82e8a700#npm:19.1.2"],\
+          ["react", "npm:18.3.1"],\
+          ["react-dom", "virtual:d3996bc66f5a97675d735c6457b44af0f25df32a5e5981f61ff7f22e93004839ccc5d56298eff651f971a908820429de35800a3f2669be95e1c0f6bb82e8a700#npm:18.3.1"]\
+        ],\
+        "packagePeers": [\
+          "@types/react-dom",\
+          "@types/react",\
+          "react-dom",\
+          "react"\
         ],\
         "linkType": "HARD"\
       }]\
@@ -7251,6 +7423,15 @@ const RAW_RUNTIME_STATE =
         "packageLocation": "./.yarn/cache/crypto-random-string-npm-2.0.0-8ab47992ef-288589b248.zip/node_modules/crypto-random-string/",\
         "packageDependencies": [\
           ["crypto-random-string", "npm:2.0.0"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["csscolorparser", [\
+      ["npm:1.0.3", {\
+        "packageLocation": "./.yarn/cache/csscolorparser-npm-1.0.3-cd8e162bc9-57b30e1dd3.zip/node_modules/csscolorparser/",\
+        "packageDependencies": [\
+          ["csscolorparser", "npm:1.0.3"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -7790,6 +7971,15 @@ const RAW_RUNTIME_STATE =
           ["call-bind-apply-helpers", "npm:1.0.2"],\
           ["es-errors", "npm:1.3.0"],\
           ["gopd", "npm:1.2.0"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["earcut", [\
+      ["npm:3.0.1", {\
+        "packageLocation": "./.yarn/cache/earcut-npm-3.0.1-98328d083b-cc1d3ed87a.zip/node_modules/earcut/",\
+        "packageDependencies": [\
+          ["earcut", "npm:3.0.1"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -8851,6 +9041,7 @@ const RAW_RUNTIME_STATE =
           ["@trpc/server", "virtual:d3996bc66f5a97675d735c6457b44af0f25df32a5e5981f61ff7f22e93004839ccc5d56298eff651f971a908820429de35800a3f2669be95e1c0f6bb82e8a700#npm:11.0.4"],\
           ["@trpc/tanstack-react-query", "virtual:d3996bc66f5a97675d735c6457b44af0f25df32a5e5981f61ff7f22e93004839ccc5d56298eff651f971a908820429de35800a3f2669be95e1c0f6bb82e8a700#npm:11.1.1"],\
           ["@types/google.maps", "npm:3.58.1"],\
+          ["@types/mapbox-gl", "npm:3.4.1"],\
           ["@types/node", "npm:22.14.1"],\
           ["@types/papaparse", "npm:5.3.15"],\
           ["@types/prop-types", "npm:15.7.14"],\
@@ -8862,6 +9053,7 @@ const RAW_RUNTIME_STATE =
           ["axios", "npm:1.8.4"],\
           ["class-variance-authority", "npm:0.7.1"],\
           ["clsx", "npm:2.1.1"],\
+          ["cmdk", "virtual:d3996bc66f5a97675d735c6457b44af0f25df32a5e5981f61ff7f22e93004839ccc5d56298eff651f971a908820429de35800a3f2669be95e1c0f6bb82e8a700#npm:1.1.1"],\
           ["common", "workspace:packages/common"],\
           ["date-fns", "npm:2.30.0"],\
           ["dotenv", "npm:16.5.0"],\
@@ -8874,6 +9066,7 @@ const RAW_RUNTIME_STATE =
           ["framer-motion", "virtual:d3996bc66f5a97675d735c6457b44af0f25df32a5e5981f61ff7f22e93004839ccc5d56298eff651f971a908820429de35800a3f2669be95e1c0f6bb82e8a700#npm:12.9.2"],\
           ["localforage", "npm:1.10.0"],\
           ["lucide-react", "virtual:d3996bc66f5a97675d735c6457b44af0f25df32a5e5981f61ff7f22e93004839ccc5d56298eff651f971a908820429de35800a3f2669be95e1c0f6bb82e8a700#npm:0.503.0"],\
+          ["mapbox-gl", "npm:3.11.1"],\
           ["match-sorter", "npm:6.3.4"],\
           ["next-themes", "virtual:d3996bc66f5a97675d735c6457b44af0f25df32a5e5981f61ff7f22e93004839ccc5d56298eff651f971a908820429de35800a3f2669be95e1c0f6bb82e8a700#npm:0.4.6"],\
           ["papaparse", "npm:5.5.2"],\
@@ -8991,6 +9184,15 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
+    ["geojson-vt", [\
+      ["npm:4.0.2", {\
+        "packageLocation": "./.yarn/cache/geojson-vt-npm-4.0.2-71cc4f2bdb-f2ca14d868.zip/node_modules/geojson-vt/",\
+        "packageDependencies": [\
+          ["geojson-vt", "npm:4.0.2"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
     ["get-intrinsic", [\
       ["npm:1.3.0", {\
         "packageLocation": "./.yarn/cache/get-intrinsic-npm-1.3.0-35558f27b6-52c81808af.zip/node_modules/get-intrinsic/",\
@@ -9043,6 +9245,15 @@ const RAW_RUNTIME_STATE =
         "packageLocation": "./.yarn/cache/get-stream-npm-6.0.1-83e51a4642-49825d57d3.zip/node_modules/get-stream/",\
         "packageDependencies": [\
           ["get-stream", "npm:6.0.1"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["gl-matrix", [\
+      ["npm:3.4.3", {\
+        "packageLocation": "./.yarn/cache/gl-matrix-npm-3.4.3-f2e6349faa-c8ee6e2ce2.zip/node_modules/gl-matrix/",\
+        "packageDependencies": [\
+          ["gl-matrix", "npm:3.4.3"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -9217,6 +9428,15 @@ const RAW_RUNTIME_STATE =
         "packageLocation": "./.yarn/cache/graphemer-npm-1.4.0-0627732d35-e951259d8c.zip/node_modules/graphemer/",\
         "packageDependencies": [\
           ["graphemer", "npm:1.4.0"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["grid-index", [\
+      ["npm:1.1.0", {\
+        "packageLocation": "./.yarn/cache/grid-index-npm-1.1.0-fe69e26b3f-0ba2a622a5.zip/node_modules/grid-index/",\
+        "packageDependencies": [\
+          ["grid-index", "npm:1.1.0"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -10326,6 +10546,43 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
+    ["mapbox-gl", [\
+      ["npm:3.11.1", {\
+        "packageLocation": "./.yarn/cache/mapbox-gl-npm-3.11.1-37465c4cc1-e75614be95.zip/node_modules/mapbox-gl/",\
+        "packageDependencies": [\
+          ["mapbox-gl", "npm:3.11.1"],\
+          ["@mapbox/jsonlint-lines-primitives", "npm:2.0.2"],\
+          ["@mapbox/mapbox-gl-supported", "npm:3.0.0"],\
+          ["@mapbox/point-geometry", "npm:0.1.0"],\
+          ["@mapbox/tiny-sdf", "npm:2.0.6"],\
+          ["@mapbox/unitbezier", "npm:0.0.1"],\
+          ["@mapbox/vector-tile", "npm:1.3.1"],\
+          ["@mapbox/whoots-js", "npm:3.1.0"],\
+          ["@types/geojson", "npm:7946.0.16"],\
+          ["@types/geojson-vt", "npm:3.2.5"],\
+          ["@types/mapbox__point-geometry", "npm:0.1.4"],\
+          ["@types/mapbox__vector-tile", "npm:1.3.4"],\
+          ["@types/pbf", "npm:3.0.5"],\
+          ["@types/supercluster", "npm:7.1.3"],\
+          ["cheap-ruler", "npm:4.0.0"],\
+          ["csscolorparser", "npm:1.0.3"],\
+          ["earcut", "npm:3.0.1"],\
+          ["geojson-vt", "npm:4.0.2"],\
+          ["gl-matrix", "npm:3.4.3"],\
+          ["grid-index", "npm:1.1.0"],\
+          ["kdbush", "npm:4.0.2"],\
+          ["murmurhash-js", "npm:1.0.0"],\
+          ["pbf", "npm:3.3.0"],\
+          ["potpack", "npm:2.0.0"],\
+          ["quickselect", "npm:3.0.0"],\
+          ["serialize-to-js", "npm:3.1.2"],\
+          ["supercluster", "npm:8.0.1"],\
+          ["tinyqueue", "npm:3.0.0"],\
+          ["vt-pbf", "npm:3.1.3"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
     ["match-sorter", [\
       ["npm:6.3.4", {\
         "packageLocation": "./.yarn/cache/match-sorter-npm-6.3.4-a2cec580f9-35d2a6b6df.zip/node_modules/match-sorter/",\
@@ -10701,6 +10958,15 @@ const RAW_RUNTIME_STATE =
         "packageLocation": "./.yarn/cache/ms-npm-2.1.3-81ff3cfac1-d924b57e73.zip/node_modules/ms/",\
         "packageDependencies": [\
           ["ms", "npm:2.1.3"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["murmurhash-js", [\
+      ["npm:1.0.0", {\
+        "packageLocation": "./.yarn/cache/murmurhash-js-npm-1.0.0-b1fa804bc0-f8569e16db.zip/node_modules/murmurhash-js/",\
+        "packageDependencies": [\
+          ["murmurhash-js", "npm:1.0.0"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -11334,6 +11600,17 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
+    ["pbf", [\
+      ["npm:3.3.0", {\
+        "packageLocation": "./.yarn/cache/pbf-npm-3.3.0-25b0e6d1b7-79e5dc59a9.zip/node_modules/pbf/",\
+        "packageDependencies": [\
+          ["pbf", "npm:3.3.0"],\
+          ["ieee754", "npm:1.2.1"],\
+          ["resolve-protobuf-schema", "npm:2.1.0"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
     ["pg", [\
       ["npm:8.15.1", {\
         "packageLocation": "./.yarn/cache/pg-npm-8.15.1-c71671a4aa-c6e5fd9cd6.zip/node_modules/pg/",\
@@ -11589,6 +11866,15 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
+    ["potpack", [\
+      ["npm:2.0.0", {\
+        "packageLocation": "./.yarn/cache/potpack-npm-2.0.0-751304d85e-8df6934844.zip/node_modules/potpack/",\
+        "packageDependencies": [\
+          ["potpack", "npm:2.0.0"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
     ["preact", [\
       ["npm:10.26.5", {\
         "packageLocation": "./.yarn/cache/preact-npm-10.26.5-d46ec4e2ac-542a924009.zip/node_modules/preact/",\
@@ -11727,6 +12013,15 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
+    ["protocol-buffers-schema", [\
+      ["npm:3.6.0", {\
+        "packageLocation": "./.yarn/cache/protocol-buffers-schema-npm-3.6.0-af2f375e69-23a08612e5.zip/node_modules/protocol-buffers-schema/",\
+        "packageDependencies": [\
+          ["protocol-buffers-schema", "npm:3.6.0"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
     ["proxy-addr", [\
       ["npm:2.0.7", {\
         "packageLocation": "./.yarn/cache/proxy-addr-npm-2.0.7-dae6552872-c3eed99978.zip/node_modules/proxy-addr/",\
@@ -11830,6 +12125,15 @@ const RAW_RUNTIME_STATE =
         "packageLocation": "./.yarn/cache/quick-lru-npm-5.1.1-e38e0edce3-a24cba5da8.zip/node_modules/quick-lru/",\
         "packageDependencies": [\
           ["quick-lru", "npm:5.1.1"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["quickselect", [\
+      ["npm:3.0.0", {\
+        "packageLocation": "./.yarn/cache/quickselect-npm-3.0.0-d8a89dd23f-3a0d33b0ec.zip/node_modules/quickselect/",\
+        "packageDependencies": [\
+          ["quickselect", "npm:3.0.0"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -12662,6 +12966,16 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
+    ["resolve-protobuf-schema", [\
+      ["npm:2.1.0", {\
+        "packageLocation": "./.yarn/cache/resolve-protobuf-schema-npm-2.1.0-56c0d37a08-8e656b9072.zip/node_modules/resolve-protobuf-schema/",\
+        "packageDependencies": [\
+          ["resolve-protobuf-schema", "npm:2.1.0"],\
+          ["protocol-buffers-schema", "npm:3.6.0"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
     ["responselike", [\
       ["npm:2.0.1", {\
         "packageLocation": "./.yarn/cache/responselike-npm-2.0.1-7f64b6e122-360b6deb5f.zip/node_modules/responselike/",\
@@ -12869,6 +13183,15 @@ const RAW_RUNTIME_STATE =
           ["on-finished", "npm:2.4.1"],\
           ["range-parser", "npm:1.2.1"],\
           ["statuses", "npm:2.0.1"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["serialize-to-js", [\
+      ["npm:3.1.2", {\
+        "packageLocation": "./.yarn/cache/serialize-to-js-npm-3.1.2-7d355f6fc1-1aa5ba6f7a.zip/node_modules/serialize-to-js/",\
+        "packageDependencies": [\
+          ["serialize-to-js", "npm:3.1.2"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -13926,6 +14249,15 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
+    ["tinyqueue", [\
+      ["npm:3.0.0", {\
+        "packageLocation": "./.yarn/cache/tinyqueue-npm-3.0.0-2afeed8c36-edd6f1a614.zip/node_modules/tinyqueue/",\
+        "packageDependencies": [\
+          ["tinyqueue", "npm:3.0.0"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
     ["tinyrainbow", [\
       ["npm:2.0.0", {\
         "packageLocation": "./.yarn/cache/tinyrainbow-npm-2.0.0-b4ba575b93-c83c52bef4.zip/node_modules/tinyrainbow/",\
@@ -14964,6 +15296,18 @@ const RAW_RUNTIME_STATE =
           "@vitest/ui",\
           "happy-dom",\
           "jsdom"\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["vt-pbf", [\
+      ["npm:3.1.3", {\
+        "packageLocation": "./.yarn/cache/vt-pbf-npm-3.1.3-6b659628e6-a568801ae2.zip/node_modules/vt-pbf/",\
+        "packageDependencies": [\
+          ["vt-pbf", "npm:3.1.3"],\
+          ["@mapbox/point-geometry", "npm:0.1.0"],\
+          ["@mapbox/vector-tile", "npm:1.3.1"],\
+          ["pbf", "npm:3.3.0"]\
         ],\
         "linkType": "HARD"\
       }]\

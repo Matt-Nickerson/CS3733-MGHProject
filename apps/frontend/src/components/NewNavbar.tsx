@@ -22,6 +22,7 @@ const moreItems = [
     { title: "CSV Import", href: "/csv", show: u => u.isSignedIn && u.user?.publicMetadata?.role === "admin" },
     { title: "Map Editor", href: "/mapeditor", show: u => u.isSignedIn && u.user?.publicMetadata?.role === "admin" },
     { title: "Service Requests", href: "/ServiceRequest", show: u => u.isSignedIn },
+    { title: "Hospital Map", href: "/hospitalmap", show: () => true },
     { title: "About", href: "/about", show: () => true },
     { title: "Credits", href: "/credits", show: () => true },
 ];
