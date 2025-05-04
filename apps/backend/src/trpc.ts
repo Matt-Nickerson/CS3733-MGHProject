@@ -9,3 +9,5 @@ export const protectedProcedure = t.procedure.use(isAuthed);
 export const adminProcedure = t.procedure.use(hasRole("admin"));
 
 export { t };
+
+export class router {}
