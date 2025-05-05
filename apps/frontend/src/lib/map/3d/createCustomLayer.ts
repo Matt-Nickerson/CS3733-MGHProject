@@ -144,11 +144,14 @@ export function createCustomLayer(
                         let color = 'gray';
                         let radius = 0.5;
                         switch(node.type) { // Use type from pNodeZT
-                            case 'ELEV': color = 'skyblue'; radius = 0.7; break;
-                            case 'STAI': color = 'orange'; radius = 0.7; break;
-                            case 'HALL': color = 'purple'; break;
-                            // Add other types if needed (DEPT, SERV, etc.)
-                            default: color = 'gray'; 
+                            case 'Elevator': color = 'skyblue'; radius = 0.7; break; // Elevator nodes
+                            case 'Staircase': color = 'orange'; radius = 0.7; break; // Staircase nodes
+                            case 'Intermediary': color = 'purple'; break; // General path nodes
+                            case 'Location': color = 'yellow'; radius = 0.7; break; // Destination/department nodes
+                            case 'Entrance': color = 'green'; radius = 0.7; break; // Building entrances
+                            case 'Help_Desk': color = 'red'; break; // Information points
+                            case 'Parking': color = 'blue'; break; // Parking related nodes
+                            default: color = 'gray'; // Unknown/other types
                         }
 
                         const nodeGeometry = new THREE.SphereGeometry(radius);
@@ -185,7 +188,11 @@ export function createCustomLayer(
                     const lineGeo = new THREE.BufferGeometry().setFromPoints([fromVec, toVec]);
                     disposables.push(lineGeo);
 
-                    const useDashed = (from.floor !== to.floor || from.type === 'ELEV' || from.type === 'STAI' || to.type === 'ELEV' || to.type === 'STAI');
+                    const useDashed = (from.floor !== to.floor || 
+                                       from.type === 'Elevator' || 
+                                       from.type === 'Staircase' || 
+                                       to.type === 'Elevator' || 
+                                       to.type === 'Staircase');
                     const line = new THREE.Line(
                         lineGeo,
                         useDashed ? dashedMaterial : lineMaterial
@@ -246,7 +253,10 @@ export function createCustomLayer(
                         const startNode = pathNodes[subpathIndex];
                         const endNode = pathNodes[subpathIndex+1];
                         const floorChange = startNode.floor !== endNode.floor;
-                        const isVertical = startNode.type === 'ELEV' || startNode.type === 'STAI' || endNode.type === 'ELEV' || endNode.type === 'STAI';
+                        const isVertical = startNode.type === 'Elevator' || 
+                                          startNode.type === 'Staircase' || 
+                                          endNode.type === 'Elevator' || 
+                                          endNode.type === 'Staircase';
 
                         elevatorArrow.visible = isVertical || floorChange;
                         sphereArrow.visible = !elevatorArrow.visible;

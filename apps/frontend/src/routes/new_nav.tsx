@@ -192,6 +192,26 @@ function AppContent() {
       !directionsLoading &&
       hasValidCoords;
 
+  useEffect(() => {
+    let timeoutId: number | null = null;
+    
+    if (!!form.building && !!form.destination && !hasValidCoords && !directionsLoading) {
+      timeoutId = setTimeout(() => {
+        console.log("Timeout triggered - using fallback coordinates");
+        if (form.building?.coordinates) {
+          const [lng, lat] = form.building.coordinates;
+          setRouteLng(lng);
+          setRouteLat(lat);
+          setRouteCoordsAreReady(true);
+        }
+      }, 3000);
+    }
+    
+    return () => {
+      if (timeoutId) clearTimeout(timeoutId);
+    };
+  }, [form.building, form.destination, hasValidCoords, directionsLoading]);
+
   const search = useQuery(
       trpc.search.getPath.queryOptions({
           buildingName: form?.building?.name ?? '',
@@ -205,6 +225,13 @@ function AppContent() {
           staleTime: 1000 * 60 * 5,
           cacheTime: 1000 * 60 * 10,
           retry: 1,
+          onError: (error: any) => {
+            console.error("Search query error:", error);
+            toast.error(`Error finding path: ${error.message}`, {
+              id: 'path-error',
+              icon: <AlertTriangle className="h-4 w-4" />,
+            });
+          }
       })
   );
 
