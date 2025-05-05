@@ -117,6 +117,20 @@ export const HOSPITAL_SPECIFIC_VIEWS: Record<number, HospitalViewParams> = {
     pitch: 71.00,
     bearing: 16.00,
   },
+  2: {
+    coordinates: [-71.266216, 42.092861],
+    zoom: 18.45,
+    pitch: 57.02,
+    bearing: 0.00,
+  },
+  3: {
+    coordinates: [-71.267006, 42.092913],
+    zoom: 18.30,
+    pitch: 66.04,
+    bearing: -13.65,
+  },
+
+
   // Add entries for other hospitals here if needed, e.g.:
   // 4: { zoom: 17.5, pitch: 65 }, // Faulkner example
 };
