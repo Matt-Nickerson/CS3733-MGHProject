@@ -1,17 +1,9 @@
 "use client"
 
-import { useState, useCallback, useRef, useEffect } from "react"
 import { SidebarContainer } from "@/components/map/Layout"
 import { MapProvider, useMap } from "../contexts/MapContext"
 import { MapErrorBoundary } from "@/components/map/MapErrorBoundary"
-import type { Hospital } from "@/types/hospital"
-import {
-  LAYOUT_DIMENSIONS,
-  DEFAULT_FLY_TO_OPTIONS,
-  HOSPITAL_SPECIFIC_VIEWS,
-  Z_INDEX,
-} from "@/lib/constants";
-'use client';
+
 import {z} from 'zod'
 import {
     ChestnutBuilding,
@@ -21,9 +13,6 @@ import {
 } from "common/src/constants.ts"
 import {nodeTypeSchema, nodeTypeType} from '../../../../packages/database/prisma/generated/zod/index.ts';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { SidebarContainer } from '@/components/map/Layout';
-import { MapProvider, useMap } from '../contexts/MapContext';
-import { MapErrorBoundary } from '@/components/map/MapErrorBoundary';
 import {Hospital, TransportMode} from '@/types/hospital';
 import {
     DEFAULT_FLY_TO_OPTIONS,
@@ -38,42 +27,35 @@ import { RouteLayerManager } from '@/components/map/RouteLayerManager';
 import { useAppMapData } from '@/lib/hooks/useAppMapData';
 import { calculateBearing } from '@/lib/utils';
 import { Toaster } from "@/components/ui/sonner";
-import { toast } from "sonner";
 import { MainMap } from "@/components/map/MainMap";
 import { SidebarContent, type SidebarContentProps } from "@/components/map/SidebarContent";
 import { MapElements, type MapElementsProps } from "@/components/map/MapElements";
 import { EnrichedRoute } from "@/lib/services/directions.ts";
 import LayoutNoFooter from "../components/LayoutNoFooter";
-import { Toaster } from '@/components/ui/sonner';
 import { toast } from 'sonner';
-import { MainMap } from '@/components/map/MainMap';
-import { SidebarContent, type SidebarContentProps } from '@/components/map/SidebarContent';
-import { MapElements, type MapElementsProps } from '@/components/map/MapElements';
 import { useQuery } from '@tanstack/react-query';
 import { useTRPC } from '@/database/trpc.ts';
 import {NodeTypeZod} from "common/src/ZodSchemas.ts";
-import {EnrichedRoute} from "@/lib/services/directions.ts";
 import { useDirections } from '@/lib/hooks/useDirections.ts';
-import LayoutNoFooter from '@/components/LayoutNoFooter.tsx';
 import { useMutation } from '@tanstack/react-query';
-
-const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
-const [selectedHospital, setSelectedHospital] = useState<Hospital | null>(null);
-const [transportMode, setTransportMode] = useState('drive');
-
-const { isLoading, error, currentRoute, getDropOffInfo } = useDirections(
-    userLocation,
-    selectedHospital,
-    transportMode as "drive" | "walk" | "transit"
-);
-
-const dropOffInfo = getDropOffInfo();
-const [lng, lat] = dropOffInfo.coordinates!
-
 
 type CustomFlyToOptions = Omit<mapboxgl.CameraOptions & mapboxgl.AnimationOptions, 'center'>;
 
 function AppContent() {
+    const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
+    const [selectedHospital, setSelectedHospital] = useState<Hospital | null>(null);
+    const [transportMode, setTransportMode] = useState('drive');
+
+    const { isLoading, error, currentRoute, getDropOffInfo } = useDirections(
+        userLocation,
+        selectedHospital,
+        transportMode as "drive" | "walk" | "transit"
+    );
+
+    const dropOffInfo = getDropOffInfo();
+    const [lng, lat] = dropOffInfo.coordinates!
+
+
     const trpc = useTRPC();
 
 const [newDepartment, setNewDepartment] = useState("");
@@ -107,16 +89,69 @@ const [newDepartment, setNewDepartment] = useState("");
         hospitalsLoading,
         hospitalsError,
         processedHospitals,
-        userLocation,
+
         getCurrentPosition,
         geoLoading,
         geoError,
         allRoutes,
-        currentRoute,
+
         directionsLoading,
         directionsError,
         selectRoute,
     } = useAppMapData();
+
+    const [newHospital, setNewHospital] = useState<Hospital>();
+    const handleSelectHospitalFromList = useCallback((hospital: Hospital) => {
+        setSelectedLocation(hospital);
+        setNewHospital(hospital);
+        setPopupLocation(null);
+        setAnimatingMarkerId(hospital.id);
+        if (hospital.coordinates) {
+            const specificView = HOSPITAL_SPECIFIC_VIEWS[hospital.id] || {};
+
+            const targetCenter = specificView.coordinates || hospital.coordinates;
+
+            let flyToOptions: CustomFlyToOptions & Pick<CameraOptions, 'zoom' | 'pitch' | 'bearing'> = {
+                speed: DEFAULT_FLY_TO_OPTIONS.speed,
+                curve: DEFAULT_FLY_TO_OPTIONS.curve,
+                zoom: specificView.zoom ?? DEFAULT_FLY_TO_OPTIONS.zoom,
+                pitch: specificView.pitch ?? DEFAULT_FLY_TO_OPTIONS.pitch,
+                bearing: specificView.bearing ?? mapInstance?.getBearing() ?? 0,
+            };
+
+            if (specificView.bearing === undefined && contextUserLocation) {
+                try {
+                    flyToOptions.bearing = calculateBearing(contextUserLocation, targetCenter as [number, number]);
+                } catch (error) {
+                    console.error("Error calculating bearing:", error);
+                }
+            }
+
+            flyTo(targetCenter as [number, number], flyToOptions.zoom, flyToOptions, hospital.id);
+        }
+    }, [setSelectedLocation, setPopupLocation, setAnimatingMarkerId, flyTo, contextUserLocation, mapInstance]);
+
+    type FormHandlers = {
+        destination: string
+        driving: boolean
+        building: Hospital | undefined
+    };
+
+    const [form, setForm] = useState<FormHandlers>({
+        destination: newDepartment,
+        driving: newDriving,
+        building: newHospital,
+    });
+
+    useEffect(() => {
+        console.log("Updating form with:", newDepartment, newDriving, newHospital?.name);
+        setForm({
+            destination: newDepartment,
+            driving: newDriving,
+            building: newHospital ?? undefined
+        });
+    }, [newDepartment, newDriving, newHospital]);
+    console.log(form?.destination, form?.driving, form?.building, "Matt Test");
 
     const search = useQuery(
         trpc.search.getPath.queryOptions({
@@ -149,7 +184,7 @@ const [newDepartment, setNewDepartment] = useState("");
                 const hasValidEndLocation = lat !== 0 && lng !== 0;
                 const path = [...(hasValidEndLocation ? [startPoint] : []), ...formattedCoords];
 
-                draw2DPath(path);
+                // draw2DPath(path);
             }
 
             // create path to send to renderer to make 3d path to department
@@ -168,25 +203,25 @@ const [newDepartment, setNewDepartment] = useState("");
             // get file paths
             const buildingInfo = getBuildingInfo(form.building)
             const building = {
-                sceneCoords: buildingInfo.sceneCoords,
-                buildingCoords: buildingInfo.buildingCoords,
-                buildingPaths: buildingInfo.buildingPaths,
-                buildingMaskPath: buildingInfo.buildingMaskPath,
-                buildingRotation: buildingInfo.buildingRotation,
-                floorHeight: buildingInfo.floorHeight,
-                buildingMaskCoords: buildingInfo.buildingMaskCoords,
-                floorPlanPaths: buildingInfo.floorPlanPaths,
+                sceneCoords: buildingInfo!.sceneCoords,
+                buildingCoords: buildingInfo!.buildingCoords,
+                buildingPaths: buildingInfo!.buildingPaths,
+                buildingMaskPath: buildingInfo!.buildingMaskPath,
+                buildingRotation: buildingInfo!.buildingRotation,
+                floorHeight: buildingInfo!.floorHeight,
+                buildingMaskCoords: buildingInfo!.buildingMaskCoords,
+                floorPlanPaths: buildingInfo!.floorPlanPaths,
                 nodes: toDeptPath,
             };
 
-            const map: Map = new mapboxgl.Map({
-                container: mapContainer.current as HTMLDivElement,
-                style: "mapbox://styles/mapbox/light-v11",
-                center: building.buildingCoords,
-                zoom: 18,
-                pitch: 55,
-                antialias: true,
-            });
+            // const map: Map = new mapboxgl.Map({
+            //     container: mapContainer.current as HTMLDivElement,
+            //     style: "mapbox://styles/mapbox/light-v11",
+            //     center: building.buildingCoords,
+            //     zoom: 18,
+            //     pitch: 55,
+            //     antialias: true,
+            // });
         }
     }, [search.data]);
 
@@ -244,59 +279,6 @@ const [newDepartment, setNewDepartment] = useState("");
       });
     }
   }, [activeTab, selectedLocation]);
-
-  const [newHospital, setNewHospital] = useState<Hospital>();
-  const handleSelectHospitalFromList = useCallback((hospital: Hospital) => {
-    setSelectedLocation(hospital);
-    setNewHospital(hospital);
-    setPopupLocation(null);
-    setAnimatingMarkerId(hospital.id);
-    if (hospital.coordinates) {
-        const specificView = HOSPITAL_SPECIFIC_VIEWS[hospital.id] || {};
-
-        const targetCenter = specificView.coordinates || hospital.coordinates;
-
-        let flyToOptions: CustomFlyToOptions & Pick<CameraOptions, 'zoom' | 'pitch' | 'bearing'> = {
-          speed: DEFAULT_FLY_TO_OPTIONS.speed,
-          curve: DEFAULT_FLY_TO_OPTIONS.curve,
-          zoom: specificView.zoom ?? DEFAULT_FLY_TO_OPTIONS.zoom,
-          pitch: specificView.pitch ?? DEFAULT_FLY_TO_OPTIONS.pitch,
-          bearing: specificView.bearing ?? mapInstance?.getBearing() ?? 0,
-        };
-
-        if (specificView.bearing === undefined && contextUserLocation) {
-            try {
-            flyToOptions.bearing = calculateBearing(contextUserLocation, targetCenter as [number, number]);
-            } catch (error) {
-              console.error("Error calculating bearing:", error);
-            }
-          }
-
-        flyTo(targetCenter as [number, number], flyToOptions.zoom, flyToOptions, hospital.id);
-    }
-  }, [setSelectedLocation, setPopupLocation, setAnimatingMarkerId, flyTo, contextUserLocation, mapInstance]);
-
-  type FormHandlers = {
-    destination: string
-    driving: boolean
-    building: Hospital | null
-  };
-
-  const [form, setForm] = useState<FormHandlers>({
-    destination: newDepartment,
-    driving: newDriving,
-    building: newHospital,
-  });
-
-  useEffect(() => {
-    console.log("Updating form with:", newDepartment, newDriving, newHospital?.name);
-    setForm({
-      destination: newDepartment,
-      driving: newDriving,
-      building: newHospital ?? null,
-    });
-  }, [newDepartment, newDriving, newHospital]);
-  console.log(form?.destination, form?.driving, form?.building?.name, "Matt Test");
 
 
 
