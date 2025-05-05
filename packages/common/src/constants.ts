@@ -13,6 +13,13 @@ export const API_ROUTES = {
     CSV_IMPORT: '/api/csv/import',
 };
 
+export type floorPlanConstants = {
+    planeWidth: number,
+    planeHeight: number,
+    eastOffset: number,
+    northOffset: number,
+}
+
 export type buildingAttributes = {
     sceneCoords: LngLatLike,
     buildingCoords: LngLatLike,
@@ -23,6 +30,7 @@ export type buildingAttributes = {
     buildingMaskCoords: LngLatLike,
     floorPlanPaths: string[]
 };
+
 
 const Pat20SceneCoords: LngLatLike = [-71.26599086652641, 42.09277375925052]
 const Pat20BuildingCoords: LngLatLike = [-71.26646779246585, 42.093016005061315]
@@ -37,6 +45,12 @@ export const Patriot20Building: buildingAttributes = {
     buildingMaskCoords: Pat20BuildingMaskCoords,
     floorPlanPaths: ['/20PatriotPlacePlaceFloorOne', '/20PatriotPlacePlaceFloorTwo', '/20PatriotPlacePlaceFloorThree', '/20PatriotPlacePlaceFloorFour'],
 }
+export const Pat20FloorPlanConstants: floorPlanConstants = {
+    planeWidth: 85,
+    planeHeight: 66,
+    eastOffset: 43,
+    northOffset: -22,
+};
 
 const Pat22SceneCoords: LngLatLike = [-71.26696722883923, 42.09258410491776]
 const Pat22BuildingCoords: LngLatLike = [-71.26697223199403, 42.09223043183033]
@@ -51,6 +65,12 @@ export const Patriot22Building = {
     buildingMaskCoords: Pat22BuildingMaskCoords,
     floorPlanPaths: ['/22PatriotPlacePlaceFloorOne', '/22PatriotPlacePlaceFloorTwo', '/22PatriotPlacePlaceFloorThree', '/22PatriotPlacePlaceFloorFour'],
 }
+export const Pat22FloorPlanConstants: floorPlanConstants = {
+    planeWidth: 0,
+    planeHeight: 0,
+    eastOffset: 0,
+    northOffset: 0,
+};
 
 const MainSceneCoords: LngLatLike = [-71.106549430016, 42.335842853824396]
 const MainBuildingCoords: LngLatLike = [-71.10636459548073, 42.33526357549587]
@@ -65,6 +85,12 @@ export const MainBuilding = {
     buildingMaskCoords: MainBuildingMaskCoords,
     floorPlanPaths: ['/BWMainCampus.png'],
 }
+export const MainFloorPlanConstants: floorPlanConstants = {
+    planeWidth: 0,
+    planeHeight: 0,
+    eastOffset: 0,
+    northOffset: 0,
+};
 
 const ChestnutSceneCoords: LngLatLike = [-71.14974760810384, 42.325950820451]
 const ChestnutBuildingCoords: LngLatLike = [-71.1500853668773, 42.325693309988054]
@@ -79,6 +105,12 @@ export const ChestnutBuilding = {
     buildingMaskCoords: ChestnutBuildingMaskCoords,
     floorPlanPaths: ['/chestnutFloorOne.png'],
 }
+export const ChestnutFloorPlanConstants: floorPlanConstants = {
+    planeWidth: 0,
+    planeHeight: 0,
+    eastOffset: 0,
+    northOffset: 0,
+};
 
 const FaulknerSceneCoords: LngLatLike = [-71.12834142530612, 42.30150822410094]
 const FaulknerBuildingCoords: LngLatLike = [-71.12855652822122, 42.300928445283546]
@@ -93,3 +125,12 @@ export const FaulknerBuilding = {
     buildingMaskCoords: FaulknerBuildingMaskCoords,
     floorPlanPaths: ['/falknerFloorOne.png'],
 }
+export const FaulknerFloorPlanConstants: floorPlanConstants = {
+    planeWidth: 0,
+    planeHeight: 0,
+    eastOffset: 0,
+    northOffset: 0,
+};
+
+
+
