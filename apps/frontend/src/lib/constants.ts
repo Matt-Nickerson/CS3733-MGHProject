@@ -117,8 +117,18 @@ export const HOSPITAL_SPECIFIC_VIEWS: Record<number, HospitalViewParams> = {
     pitch: 71.00,
     bearing: 16.00,
   },
-  // Add entries for other hospitals here if needed, e.g.:
-  // 4: { zoom: 17.5, pitch: 65 }, // Faulkner example
+  0: {
+    coordinates: [-71.107050, 42.336130],
+    zoom: 16.99,
+    pitch: 61.17,
+    bearing: -12.07,
+  },
+  4: {
+    coordinates: [-71.128046, 42.301314],
+    zoom: 18.00,
+    pitch: 60.53,
+    bearing: -42.75,
+  }
 };
 
 export const SKY_LAYER_CONFIG: SkyLayerSpecification = {
