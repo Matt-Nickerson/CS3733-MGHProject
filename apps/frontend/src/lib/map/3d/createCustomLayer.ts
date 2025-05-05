@@ -2,7 +2,7 @@ import mapboxgl, { MercatorCoordinate } from "mapbox-gl";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 // Update import path for types
-import { BuildingAttributes, TempNode } from './types'; 
+import { BuildingAttributes, NodeType } from './types';
 
 // Define the CustomLayerInterface type locally if not available globally
 // (Ideally, this would come from @types/mapbox-gl if fully supported)

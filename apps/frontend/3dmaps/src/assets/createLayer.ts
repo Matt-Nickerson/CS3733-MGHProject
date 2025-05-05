@@ -78,7 +78,7 @@ export function CreateLayer(
         // add nodes to scene
 
         for(let i = 0; i < attributes.nodes.length; i++){
-            const nodeMercator = MercatorCoordinate.fromLngLat([attributes.nodes[i].long, attributes.nodes[i].lat]);
+            const nodeMercator = MercatorCoordinate.fromLngLat([attributes.nodes[i].longitude, attributes.nodes[i].latitude]);
             const dNode = calcMeterOffset(nodeMercator, sceneOriginMercator);
 
             if (i === 0){
@@ -92,7 +92,7 @@ export function CreateLayer(
                 endNodeMarker.scale.set(2, 2, 2);
                 scene.add(endNodeMarker);
 
-            } else if (attributes.nodes[i].kind == "elevator"){
+            } else if (attributes.nodes[i].type == "Elevator"){
                 const nodeMarker = new THREE.Mesh(
                     new THREE.BoxGeometry(2.0, 2.0, 2.0),
                     new THREE.MeshStandardMaterial({
@@ -119,8 +119,8 @@ export function CreateLayer(
             const from = attributes.nodes[i];
             const to = attributes.nodes[i + 1];
 
-            const fromNodeMercator = MercatorCoordinate.fromLngLat([from.long, from.lat]);
-            const toNodeMercator = MercatorCoordinate.fromLngLat([to.long, to.lat]);
+            const fromNodeMercator = MercatorCoordinate.fromLngLat([from.longitude, from.latitude]);
+            const toNodeMercator = MercatorCoordinate.fromLngLat([to.longitude, to.latitude]);
 
             // for location of path starts/ends in scene
             const dFromNode = calcMeterOffset(fromNodeMercator, sceneOriginMercator);
@@ -178,7 +178,7 @@ export function CreateLayer(
 
         for (let i = 0; i < attributes.nodes.length; i++) {
             // the same as the node scene positioning calculations
-            const nodeMercator = MercatorCoordinate.fromLngLat([attributes.nodes[i].long, attributes.nodes[i].lat]);
+            const nodeMercator = MercatorCoordinate.fromLngLat([attributes.nodes[i].longitude, attributes.nodes[i].latitude]);
             const offset = calcMeterOffset(nodeMercator, sceneOriginMercator);
 
             rawPoints.push(new THREE.Vector3(
@@ -202,7 +202,7 @@ export function CreateLayer(
                 progress = 0;
             }
 
-            if(attributes.nodes[subpathIndex].kind === "elevator" &&
+            if(attributes.nodes[subpathIndex].type === "Elevator" &&
                 subpathIndex + 1 < attributes.nodes.length &&
                 attributes.nodes[subpathIndex + 1].floor != attributes.nodes[subpathIndex].floor){
                 elevatorArrow.visible = true;

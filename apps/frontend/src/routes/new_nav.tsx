@@ -38,6 +38,7 @@ import { useTRPC } from '@/database/trpc';
 import { useQuery } from '@tanstack/react-query';
 import {BuildingAttributes, imageConstants, TempNode} from "@/lib/map/3d/types.ts";
 import {createCustomLayer} from "@/lib/map/3d/createCustomLayer.ts";
+import {CreateLayer} from "../../3dmaps/src/assets/createLayer.ts";
 
 type CustomFlyToOptions = Omit<mapboxgl.CameraOptions & mapboxgl.AnimationOptions, 'center'>;
 
@@ -272,7 +273,8 @@ function AppContent() {
               nodes: search.data.path.toDepartment,
               imageConstants: buildingInfoWithoutNodes!.imageConstants,
           }
-          createCustomLayer(map, buildingInfo)
+          const { map, zoom, selectedLocation } = useMap();
+          CreateLayer(map!, buildingInfo)
       }
 
   }, [search.data, search.isLoading, search.error, form, routeLat, routeLng, routeCoordsAreReady, queryEnabled, allRoutes, mapInstance]);
