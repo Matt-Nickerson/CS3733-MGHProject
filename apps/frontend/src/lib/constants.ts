@@ -117,6 +117,18 @@ export const HOSPITAL_SPECIFIC_VIEWS: Record<number, HospitalViewParams> = {
     pitch: 71.00,
     bearing: 16.00,
   },
+  0: {
+    coordinates: [-71.107050, 42.336130],
+    zoom: 16.99,
+    pitch: 61.17,
+    bearing: -12.07,
+  },
+  4: {
+    coordinates: [-71.128046, 42.301314],
+    zoom: 18.00,
+    pitch: 60.53,
+    bearing: -42.75,
+  },
   2: {
     coordinates: [-71.266216, 42.092861],
     zoom: 18.45,
