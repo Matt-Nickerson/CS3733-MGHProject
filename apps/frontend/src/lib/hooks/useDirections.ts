@@ -113,11 +113,11 @@ export function useDirections(
 
   // Callback to select a specific route
   const selectRoute = useCallback((route: EnrichedRoute) => {
-    setState((prevState: UseDirectionsState) => ({
+    setState(prevState => ({
       ...prevState,
       currentRoute: route,
       // Update isActive flags in allRoutes
-      allRoutes: prevState.allRoutes?.map((r: EnrichedRoute) => ({ ...r, isActive: r.id === route.id })) || null,
+      allRoutes: prevState.allRoutes?.map(r => ({ ...r, isActive: r.id === route.id })) || null,
     }));
   }, []); // No dependencies needed as it only uses setState
 
