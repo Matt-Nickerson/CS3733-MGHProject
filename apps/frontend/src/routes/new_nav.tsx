@@ -260,6 +260,7 @@ function AppContent() {
       }
 
       if (search.data) {
+          console.log('HERE!')
           const buildingInfoWithoutNodes = getBuildingInfo(form.building?.name);
           const buildingInfo: BuildingAttributes = {
               sceneCoords: buildingInfoWithoutNodes!.sceneCoords,
@@ -274,6 +275,7 @@ function AppContent() {
               imageConstants: buildingInfoWithoutNodes!.imageConstants,
           }
           const { map, zoom, selectedLocation } = useMap();
+          console.log('calling create layer with: ', buildingInfo)
           CreateLayer(map!, buildingInfo)
       }
 
