@@ -1,11 +1,12 @@
 import type { LngLatLike } from 'mapbox-gl';
+import {NodeTypeZod} from "common/src/ZodSchemas.ts";
 
 // Node within the 3D model (e.g., path waypoints, elevators)
-export type TempNode = {
-    lat: number;
-    long: number;
+export type NodeType = {
+    latitude: number;
+    longitude: number;
     floor: number;
-    kind: "poi" | "elevator" | "inter" | "stairs" | "path"; // Added stairs/path based on AddNodeMarkers.ts
+    type: "Location" | "Entrance" | "Intermediary" | "Staircase" | "Elevator" | "Help_Desk" | "Parking"
 };
 
 export type imageConstants = {
@@ -25,6 +26,6 @@ export type BuildingAttributes = {
     floorHeight: number; // Vertical distance between floors in meters
     buildingMaskCoords: LngLatLike; // Coordinates for placing the mask model
     floorPlanPaths: string[]; // Paths to 2D floor plan images (If needed later)
-    nodes: TempNode[]; // Path nodes within the building
+    nodes: NodeType[]; // Path nodes within the building
     imageConstants: imageConstants // image constants for mapping
 }; 

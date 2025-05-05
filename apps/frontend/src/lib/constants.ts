@@ -3,7 +3,7 @@ import type mapboxgl from 'mapbox-gl';
 import {LngLatLike} from "mapbox-gl"
 import type { SkyLayerSpecification, FillExtrusionLayerSpecification, Expression, CameraOptions } from 'mapbox-gl';
 // Import 3D types
-import type { BuildingAttributes, TempNode, imageConstants} from '@/lib/map/3d/types';
+import type { BuildingAttributes, NodeType, imageConstants} from '@/lib/map/3d/types';
 
 // API Keys
 export const GOOGLE_PLACES_API_KEY = import.meta.env.VITE_GOOGLE_PLACES_API_KEY || '';
@@ -230,7 +230,7 @@ export const MAPBOX_SUPPORT_REASONS = {
 
 // Adapted tempNodes from 3dmaps example (ensure kind matches TempNode type)
 // TODO: Replace with actual node data from backend or a dedicated data source
-const examplePathNodes: TempNode[] = [
+const examplePathNodes: NodeType[] = [
   {
     lat: 42.09248682590311,
     long: -71.26629410633672,
@@ -285,7 +285,7 @@ const Pat20ImageConstants: imageConstants = {
   offsetEast: 3,
   offsetNorth: 5.0
 }
-const Patriot20BuildingAttributes: BuildingAttributes = {
+export const Patriot20BuildingAttributes: BuildingAttributes = {
   sceneCoords: Pat20SceneCoords,
   buildingCoords: Pat20BuildingCoords,
   buildingPaths: ["/Pat20Floor.glb", "/Pat20Floor.glb", "/Pat20Floor.glb", "/Pat20Floor.glb"],
@@ -307,7 +307,7 @@ const Pat22ImageConstants: imageConstants = {
     offsetEast: -2,
     offsetNorth: 5
 }
-const Patriot22BuildingAttributes = {
+export const Patriot22BuildingAttributes = {
     sceneCoords: Pat22SceneCoords,
     buildingCoords: Pat22BuildingCoords,
     buildingPaths: ["Pat22Floor.gltf", "Pat22Floor.gltf", "Pat22Floor.gltf", "Pat22Floor.gltf"],
@@ -329,7 +329,7 @@ const MainImageConstants: imageConstants = {
     offsetEast: -25,
     offsetNorth: 5
 }
-const MainBuildingAttributes: BuildingAttributes = {
+export const MainBuildingAttributes: BuildingAttributes = {
     sceneCoords: MainSceneCoords,
     buildingCoords: MainBuildingCoords,
     buildingPaths: ["MainFloor1.gltf", "/MainFloor2.gltf"], // one per floor
@@ -351,7 +351,7 @@ const FaulknerImageConstants: imageConstants = {
     offsetEast: 23,
     offsetNorth: 13
 }
-const FaulknerBuildingAttributes: BuildingAttributes = {
+export const FaulknerBuildingAttributes: BuildingAttributes = {
     sceneCoords: FaulknerSceneCoords,
     buildingCoords: FaulknerBuildingCoords,
     buildingPaths: ["FaulknerFloor1.gltf"], // one per floor
@@ -373,7 +373,7 @@ const ChestnutImageConstants: imageConstants = {
     offsetEast: 5,
     offsetNorth: 2
 }
-const ChestnutBuildingAttributes: BuildingAttributes = {
+export const ChestnutBuildingAttributes: BuildingAttributes = {
     sceneCoords: ChestnutSceneCoords,
     buildingCoords: ChestnutBuildingCoords,
     buildingPaths: ["ChestnutFloor1.gltf"], // one per floor

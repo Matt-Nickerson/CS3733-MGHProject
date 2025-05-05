@@ -6,11 +6,15 @@ import { MapProvider, useMap } from "../contexts/MapContext"
 import { MapErrorBoundary } from "@/components/map/MapErrorBoundary"
 import type { Hospital } from "@/types/hospital"
 import {
-  LAYOUT_DIMENSIONS,
-  DEFAULT_FLY_TO_OPTIONS,
-  HOSPITAL_SPECIFIC_VIEWS,
-  Z_INDEX,
-  ROUTE_FIT_BOUNDS_OPTIONS
+    LAYOUT_DIMENSIONS,
+    DEFAULT_FLY_TO_OPTIONS,
+    HOSPITAL_SPECIFIC_VIEWS,
+    Z_INDEX,
+    ROUTE_FIT_BOUNDS_OPTIONS,
+    HOSPITAL_BUILDING_ATTRIBUTES,
+    ChestnutBuildingAttributes,
+    FaulknerBuildingAttributes,
+    Patriot20BuildingAttributes, Patriot22BuildingAttributes, MainBuildingAttributes
 } from "@/lib/constants";
 import type { CameraOptions } from 'mapbox-gl';
 import mapboxgl from 'mapbox-gl';
@@ -32,6 +36,8 @@ import { IndoorRouteManager } from "@/components/map/IndoorRouteManager";
 import LayoutNoFooter from "../components/LayoutNoFooter";
 import { useTRPC } from '@/database/trpc';
 import { useQuery } from '@tanstack/react-query';
+import {BuildingAttributes, imageConstants, TempNode} from "@/lib/map/3d/types.ts";
+import {createCustomLayer} from "@/lib/map/3d/createCustomLayer.ts";
 
 type CustomFlyToOptions = Omit<mapboxgl.CameraOptions & mapboxgl.AnimationOptions, 'center'>;
 
@@ -215,26 +221,26 @@ function AppContent() {
 
       if (search.data && form.building?.name && routeCoordsAreReady) {
           console.log("Processing search data...");
-          
+
           if (allRoutes && allRoutes.length > 0 && search.data.path.toParking.length > 0) {
               try {
                   const outdoorRoute = allRoutes.find(r => r.isActive) || allRoutes[0];
                   const outdoorCoords = outdoorRoute.geometry.coordinates;
                   const indoorCoords = search.data.path.toParking.map(n => [n.longitude, n.latitude]);
-                  
+
                   const bounds = new mapboxgl.LngLatBounds();
-                  
+
                   [...outdoorCoords, ...indoorCoords].forEach(coord => {
                       bounds.extend(coord as [number, number]);
                   });
-                  
+
                   if (mapInstance && !mapInstance._removed) {
                       mapInstance.fitBounds(bounds, {
                           padding: ROUTE_FIT_BOUNDS_OPTIONS.padding,
                           pitch: ROUTE_FIT_BOUNDS_OPTIONS.pitch,
                           duration: ROUTE_FIT_BOUNDS_OPTIONS.duration,
                       });
-                      
+
                       console.log("Map fitted to combined route bounds");
                   }
               } catch (error) {
@@ -252,7 +258,40 @@ function AppContent() {
            console.log("tRPC query enabled but no data yet (or fetch failed silently).")
       }
 
+      if (search.data) {
+          const buildingInfoWithoutNodes = getBuildingInfo(form.building?.name);
+          const buildingInfo: BuildingAttributes = {
+              sceneCoords: buildingInfoWithoutNodes!.sceneCoords,
+              buildingCoords: buildingInfoWithoutNodes!.buildingCoords,
+              buildingPaths: buildingInfoWithoutNodes!.buildingPaths,
+              buildingMaskPath: buildingInfoWithoutNodes!.buildingMaskPath,
+              buildingRotation: buildingInfoWithoutNodes!.buildingRotation,
+              floorHeight: buildingInfoWithoutNodes!.floorHeight,
+              buildingMaskCoords: buildingInfoWithoutNodes!.buildingMaskCoords,
+              floorPlanPaths: buildingInfoWithoutNodes!.floorPlanPaths,
+              nodes: search.data.path.toDepartment,
+              imageConstants: buildingInfoWithoutNodes!.imageConstants,
+          }
+          createCustomLayer(map, buildingInfo)
+      }
+
   }, [search.data, search.isLoading, search.error, form, routeLat, routeLng, routeCoordsAreReady, queryEnabled, allRoutes, mapInstance]);
+
+    function getBuildingInfo(buildingName: string | undefined){
+        if (!buildingName) return undefined;
+        switch (buildingName) {
+            case "Chestnut Hill Medical Center":
+                return ChestnutBuildingAttributes
+            case "20 Patriot Place":
+                return Patriot20BuildingAttributes
+            case "22 Patriot Place":
+                return Patriot22BuildingAttributes
+            case "Faulkner Hospital":
+                return FaulknerBuildingAttributes
+            case "Main Campus":
+                return MainBuildingAttributes
+        }
+    }
 
   const sidebarProps: SidebarContentProps = {
     getCurrentPosition, geoLoading, geoError, activeTab, setActiveTab,
@@ -281,7 +320,7 @@ function AppContent() {
           <div className="absolute top-0 bottom-0 left-0 right-0 h-full" style={{ zIndex: Z_INDEX.map }}>
             <MainMap />
             <RouteLayerManager routes={allRoutes} onSelectRoute={selectRoute} />
-            {search.data && search.data.path && search.data.path.toParking && 
+            {search.data && search.data.path && search.data.path.toParking &&
               <IndoorRouteManager pathNodes={search.data.path.toParking} />
             }
             <Custom3DLayerManager />
