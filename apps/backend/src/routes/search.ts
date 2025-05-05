@@ -17,6 +17,7 @@ import {
 export const searchRouter = t.router({
   getPath: t.procedure.input(searchInputForRouter).query(async ({ input }) => {
     try {
+      console.log(input);
       // get end location and node
       const endLocation = await PrismaClient.location.findFirst({
         where: {

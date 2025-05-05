@@ -53,7 +53,11 @@ function AppContent() {
     );
 
     const dropOffInfo = getDropOffInfo();
-    const [lng, lat] = dropOffInfo.coordinates!
+
+    let [lng, lat] = [0, 0]
+    if (dropOffInfo.coordinates){
+        [lng, lat] = dropOffInfo.coordinates!
+    }
 
 
     const trpc = useTRPC();
@@ -151,12 +155,12 @@ const [newDepartment, setNewDepartment] = useState("");
             building: newHospital ?? undefined
         });
     }, [newDepartment, newDriving, newHospital]);
-    console.log(form?.destination, form?.driving, form?.building, "Matt Test");
+    console.log("Form updated with: ", form?.destination, form?.driving, form?.building);
 
     const search = useQuery(
         trpc.search.getPath.queryOptions({
-            buildingName: form?.building ?? '',
-            endDeptName: form?.destination ?? '',
+            buildingName: form?.building ?? 'default',
+            endDeptName: form?.destination ?? 'default',
             dropOffLatitude: lat ?? 0,
             dropOffLongitude: lng ?? 0,
             driving: form?.driving ?? false,
@@ -165,6 +169,7 @@ const [newDepartment, setNewDepartment] = useState("");
 
     useEffect(() => {
         if (search.data) {
+            console.log('return from getPath call:', search.data)
             const startPoint = {
                 latitude: lat,
                 longitude: lng,
