@@ -80,6 +80,7 @@ const RAW_RUNTIME_STATE =
           ["@types/google-maps", "npm:4.0.0"],\
           ["@types/google.maps", "npm:3.58.1"],\
           ["@types/googlemaps", "npm:3.43.3"],\
+          ["@types/mapbox-gl", "npm:3.4.1"],\
           ["@types/morgan", "npm:1.9.9"],\
           ["@types/node", "npm:22.14.1"],\
           ["@types/papaparse", "npm:5.3.15"],\
@@ -14484,6 +14485,7 @@ const RAW_RUNTIME_STATE =
           ["@types/google-maps", "npm:4.0.0"],\
           ["@types/google.maps", "npm:3.58.1"],\
           ["@types/googlemaps", "npm:3.43.3"],\
+          ["@types/mapbox-gl", "npm:3.4.1"],\
           ["@types/morgan", "npm:1.9.9"],\
           ["@types/node", "npm:22.14.1"],\
           ["@types/papaparse", "npm:5.3.15"],\
