@@ -6,8 +6,8 @@ import { MapErrorBoundary } from "@/components/map/MapErrorBoundary"
 
 import {z} from 'zod'
 import {
-    ChestnutBuilding,
-    MainBuilding,
+    ChestnutBuilding, ChestnutFloorPlanConstants, FaulknerBuilding, FaulknerFloorPlanConstants,
+    MainBuilding, MainFloorPlanConstants, Pat20FloorPlanConstants, Pat22FloorPlanConstants,
     Patriot20Building,
     Patriot22Building
 } from "common/src/constants.ts"
@@ -38,6 +38,7 @@ import { useTRPC } from '@/database/trpc.ts';
 import {NodeTypeZod} from "common/src/ZodSchemas.ts";
 import { useDirections } from '@/lib/hooks/useDirections.ts';
 import { useMutation } from '@tanstack/react-query';
+import type { pNodeZT } from "../../../../packages/common/src/ZodSchemas.ts"
 
 type CustomFlyToOptions = Omit<mapboxgl.CameraOptions & mapboxgl.AnimationOptions, 'center'>;
 
@@ -52,29 +53,24 @@ function AppContent() {
         transportMode as "drive" | "walk" | "transit"
     );
 
-    const dropOffInfo = useMemo(() => getDropOffInfo(), [getDropOffInfo]);
-
-    let [lng, lat] = [0, 0]
-    if (dropOffInfo.coordinates){
-        [lng, lat] = dropOffInfo.coordinates!
-    }
-
+    // State for route coordinates
+    const [routeLat, setRouteLat] = useState<number>(0);
+    const [routeLng, setRouteLng] = useState<number>(0);
+    const [routeCoordsAreReady, setRouteCoordsAreReady] = useState<boolean>(false);
 
     const trpc = useTRPC();
 
-const [newDepartment, setNewDepartment] = useState("");
+    const [newDepartment, setNewDepartment] = useState("");
     const handleDepartmentSelect = useCallback((department: string) => {
-    console.log("Department selected in AppContent:", department);
-    setNewDepartment(department);
-  }, []);
+        setNewDepartment(department);
+    }, []);
 
-  const [newDriving, setNewDriving] = useState(false);
-  const handleNavigationModeSelect = useCallback((Driving: boolean) => {
-    console.log("Was driving selected: ", Driving);
-     setNewDriving(Driving);
-  }, []);
+    const [newDriving, setNewDriving] = useState(false);
+    const handleNavigationModeSelect = useCallback((Driving: boolean) => {
+        setNewDriving(Driving);
+    }, []);
 
-  const [sidebarOpen, setSidebarOpen] = useState(true)
+    const [sidebarOpen, setSidebarOpen] = useState(true);
 
     const {
         map: mapInstance,
@@ -93,26 +89,45 @@ const [newDepartment, setNewDepartment] = useState("");
         hospitalsLoading,
         hospitalsError,
         processedHospitals,
-
         getCurrentPosition,
         geoLoading,
         geoError,
         allRoutes,
-
         directionsLoading,
         directionsError,
         selectRoute,
     } = useAppMapData();
 
+    // Extract coordinates from route data
+    useEffect(() => {
+        if (allRoutes && allRoutes.length > 0 && allRoutes[0].geometry?.coordinates?.length > 0) {
+            const activeRoute = allRoutes.find(r => r.isActive) || allRoutes[0];
+            const coords = activeRoute.geometry.coordinates;
+            
+            if (coords.length > 0) {
+                const lastCoord = coords[coords.length - 1];
+                const [lng, lat] = lastCoord;
+                
+                setRouteLng(lng);
+                setRouteLat(lat);
+                setRouteCoordsAreReady(true);
+                console.log(`[Coordinates] Using route endpoint: [${lng}, ${lat}]`);
+            }
+        } else {
+            setRouteCoordsAreReady(true); // Enable query for testing with default coords
+        }
+    }, [allRoutes]);
+
     const [newHospital, setNewHospital] = useState<Hospital>();
     const handleSelectHospitalFromList = useCallback((hospital: Hospital) => {
         setSelectedLocation(hospital);
         setNewHospital(hospital);
+        setSelectedHospital(hospital);
         setPopupLocation(null);
         setAnimatingMarkerId(hospital.id);
+        
         if (hospital.coordinates) {
             const specificView = HOSPITAL_SPECIFIC_VIEWS[hospital.id] || {};
-
             const targetCenter = specificView.coordinates || hospital.coordinates;
 
             let flyToOptions: CustomFlyToOptions & Pick<CameraOptions, 'zoom' | 'pitch' | 'bearing'> = {
@@ -133,7 +148,7 @@ const [newDepartment, setNewDepartment] = useState("");
 
             flyTo(targetCenter as [number, number], flyToOptions.zoom, flyToOptions, hospital.id);
         }
-    }, [setSelectedLocation, setPopupLocation, setAnimatingMarkerId, flyTo, contextUserLocation, mapInstance]);
+    }, [setSelectedLocation, setNewHospital, setSelectedHospital, setPopupLocation, setAnimatingMarkerId, flyTo, contextUserLocation, mapInstance]);
 
     type FormHandlers = {
         destination: string
@@ -148,33 +163,41 @@ const [newDepartment, setNewDepartment] = useState("");
     });
 
     useEffect(() => {
-        console.log("Updating form with:", newDepartment, newDriving, newHospital?.name);
         setForm({
             destination: newDepartment,
             driving: newDriving,
             building: newHospital ?? undefined
         });
     }, [newDepartment, newDriving, newHospital]);
-    console.log("Form updated with: ", form?.destination, form?.driving, form?.building);
 
+    // Enable query when we have all required data
+    const hasValidCoords = routeCoordsAreReady;
+    const queryEnabled = 
+        !!form.building && 
+        !!form.destination && 
+        !directionsLoading &&
+        hasValidCoords;
+    
     const search = useQuery(
         trpc.search.getPath.queryOptions({
-            buildingName: form?.building ?? 'default',
-            endDeptName: form?.destination ?? 'default',
-            dropOffLatitude: lat ?? 0,
-            dropOffLongitude: lng ?? 0,
+            buildingName: form?.building?.name ?? '',
+            endDeptName: form?.destination ?? '',
+            dropOffLatitude: routeLat,
+            dropOffLongitude: routeLng,
             driving: form?.driving ?? false,
+        },
+        {
+            enabled: queryEnabled,
         })
     );
 
     useEffect(() => {
-        if (search.data) {
-            console.log('return from getPath call:', search.data)
+        if (search.data && form.building?.name && routeCoordsAreReady) {
             const startPoint = {
-                latitude: lat,
-                longitude: lng,
+                latitude: routeLat,
+                longitude: routeLng,
                 floor: 1,
-                type: NodeTypeZod.enum.Intermediary
+                type: NodeTypeZod.enum.Intermediary,
             };
 
             // if driving, draw 2d path to parking lot from drop off
@@ -186,7 +209,7 @@ const [newDepartment, setNewDepartment] = useState("");
                     type: node.type,
                 }));
 
-                const hasValidEndLocation = lat !== 0 && lng !== 0;
+                const hasValidEndLocation = routeLat !== 0 && routeLng !== 0;
                 const path = [...(hasValidEndLocation ? [startPoint] : []), ...formattedCoords];
 
                 // draw2DPath(path);
@@ -206,66 +229,60 @@ const [newDepartment, setNewDepartment] = useState("");
             }
 
             // get file paths
-            const buildingInfo = getBuildingInfo(form.building)
+            const buildingInfo = getBuildingInfo(form.building?.name);
+
+            const imageConstants = buildingInfo!.consts
             const building = {
-                sceneCoords: buildingInfo!.sceneCoords,
-                buildingCoords: buildingInfo!.buildingCoords,
-                buildingPaths: buildingInfo!.buildingPaths,
-                buildingMaskPath: buildingInfo!.buildingMaskPath,
-                buildingRotation: buildingInfo!.buildingRotation,
-                floorHeight: buildingInfo!.floorHeight,
-                buildingMaskCoords: buildingInfo!.buildingMaskCoords,
-                floorPlanPaths: buildingInfo!.floorPlanPaths,
+                sceneCoords: buildingInfo!.building.sceneCoords,
+                buildingCoords: buildingInfo!.building.buildingCoords,
+                buildingPaths: buildingInfo!.building.buildingPaths,
+                buildingMaskPath: buildingInfo!.building.buildingMaskPath,
+                buildingRotation: buildingInfo!.building.buildingRotation,
+                floorHeight: buildingInfo!.building.floorHeight,
+                buildingMaskCoords: buildingInfo!.building.buildingMaskCoords,
+                floorPlanPaths: buildingInfo!.building.floorPlanPaths,
                 nodes: toDeptPath,
             };
-
-            // const map: Map = new mapboxgl.Map({
-            //     container: mapContainer.current as HTMLDivElement,
-            //     style: "mapbox://styles/mapbox/light-v11",
-            //     center: building.buildingCoords,
-            //     zoom: 18,
-            //     pitch: 55,
-            //     antialias: true,
-            // });
         }
-    }, [search.data]);
+    }, [search.data, form.building?.name, form.driving, routeLat, routeLng, routeCoordsAreReady]);
 
-    function getBuildingInfo(buildingName: string){
+    function getBuildingInfo(buildingName: string | undefined){
+        if (!buildingName) return undefined;
         switch (buildingName) {
             case "Chestnut Hill Medical Center":
-                return ChestnutBuilding
+                return { building: ChestnutBuilding, consts: ChestnutFloorPlanConstants}
             case "20 Patriot Place":
-                return Patriot20Building
+                return { building: Patriot20Building, consts: Pat20FloorPlanConstants };
             case "22 Patriot Place":
-                return Patriot22Building
+                return { building: Patriot22Building, consts: Pat22FloorPlanConstants };
             case "Faulkner Hospital":
-                return
+                return { building: FaulknerBuilding, consts: FaulknerFloorPlanConstants };
             case "Main Campus":
-                return MainBuilding
+                return { building: MainBuilding, consts: MainFloorPlanConstants };
         }
     }
 
     const locationToastShownRef = useRef(false);
-  const prevGeoLoadingRef = useRef<boolean>(geoLoading); // Ref to track previous geoLoading state
+    const prevGeoLoadingRef = useRef<boolean>(geoLoading); // Ref to track previous geoLoading state
 
     useEffect(() => {
         // Condition to only show toast when geolocation finishes successfully
-    const justFinishedGeolocating = !geoLoading && prevGeoLoadingRef.current;
+        const justFinishedGeolocating = !geoLoading && prevGeoLoadingRef.current;
 
-    if (justFinishedGeolocating && userLocation && !locationToastShownRef.current) {
-       toast.success("Your location has been updated.", {
-         icon: <CheckCircle className="h-4 w-4" />,
-       });
-       locationToastShownRef.current = true;
-    }
-    if (!userLocation) {
-        locationToastShownRef.current = false;
-    }
+        if (justFinishedGeolocating && userLocation && !locationToastShownRef.current) {
+            toast.success("Your location has been updated.", {
+                icon: <CheckCircle className="h-4 w-4" />,
+            });
+            locationToastShownRef.current = true;
+        }
+        if (!userLocation) {
+            locationToastShownRef.current = false;
+        }
 
-    // Update previous geoLoading state *after* checking the condition
-    prevGeoLoadingRef.current = geoLoading;
+        // Update previous geoLoading state *after* checking the condition
+        prevGeoLoadingRef.current = geoLoading;
 
-    // Dependency array includes userLocation and geoLoading
+        // Dependency array includes userLocation and geoLoading
     }, [geoLoading, userLocation]);
 
     useEffect(() => {
@@ -277,39 +294,36 @@ const [newDepartment, setNewDepartment] = useState("");
         }
     }, [geoError]);
 
-  useEffect(() => {
-    if (activeTab === 'directions' && !selectedLocation) {
-      toast.info("Please select a hospital from the list or map to view directions.", {
-        icon: <Info className="h-4 w-4" />,
-      });
-    }
-  }, [activeTab, selectedLocation]);
+    useEffect(() => {
+        if (activeTab === 'directions' && !selectedLocation) {
+            toast.info("Please select a hospital from the list or map to view directions.", {
+                icon: <Info className="h-4 w-4" />,
+            });
+        }
+    }, [activeTab, selectedLocation]);
 
+    const handleViewDirections = useCallback((hospital: Hospital) => {
+        setSelectedLocation(hospital);
+        setPopupLocation(null);
+        setAnimatingMarkerId(null);
+        setActiveTab("directions");
+    }, [setSelectedLocation, setPopupLocation, setAnimatingMarkerId, setActiveTab]);
 
+    const toggleSidebar = useCallback(() => {
+        setSidebarOpen((prev: boolean) => !prev)
+        // setTimeout(() => {
+        //   mapInstance?.resize()
+        // }, LAYOUT_DIMENSIONS.SIDEBAR_TRANSITION_MS)
+    }, [mapInstance])
 
-
-  const handleViewDirections = useCallback((hospital: Hospital) => {
-    setSelectedLocation(hospital);
-    setPopupLocation(null);
-    setAnimatingMarkerId(null);
-    setActiveTab("directions");
-  }, [setSelectedLocation, setPopupLocation, setAnimatingMarkerId, setActiveTab]);
-
-  const toggleSidebar = useCallback(() => {
-    setSidebarOpen((prev) => !prev)
-    // setTimeout(() => {
-    //   mapInstance?.resize()
-    // }, LAYOUT_DIMENSIONS.SIDEBAR_TRANSITION_MS)
-  }, [mapInstance])
-
-  const sidebarProps: SidebarContentProps = {
-    getCurrentPosition, geoLoading, geoError, activeTab, setActiveTab,
-    processedHospitals, selectedLocation, allRoutes, directionsLoading,
-    directionsError, hospitalsLoading, hospitalsError, handleViewDirections,
-    handleSelectHospitalFromList, selectRoute,
-    onDepartmentSelect: handleDepartmentSelect,
-    onDrivingSelect: handleNavigationModeSelect,
-  };
+    const sidebarProps: SidebarContentProps = {
+        getCurrentPosition, geoLoading, geoError, activeTab, setActiveTab,
+        processedHospitals, selectedLocation, allRoutes, directionsLoading,
+        directionsError, hospitalsLoading, hospitalsError, handleViewDirections,
+        handleSelectHospitalFromList, selectRoute,
+        onDepartmentSelect: handleDepartmentSelect,
+        onDrivingSelect: handleNavigationModeSelect,
+    };
 
     const mapElementsProps: MapElementsProps = {
         mapInstance,
@@ -322,6 +336,15 @@ const [newDepartment, setNewDepartment] = useState("");
         getCurrentPosition,
         geoLoading,
     };
+
+    // --- Effect to detect when search data is received ---
+    useEffect(() => {
+        if (search.data) {
+            console.log("[useEffect search.data] Query data received:", search.data);
+            console.log(`[useEffect search.data] Using Route Coords State: Lat=${routeLat}, Lng=${routeLng} for path generation`);
+            console.log(`[useEffect search.data] Using Form State: Building: ${form.building?.name}, Destination: ${form.destination}, Driving: ${form.driving}`);
+        }
+    }, [search.data, routeLat, routeLng, form]);
 
     return (
         <div className="relative min-h-screen overflow-hidden">
@@ -347,15 +370,16 @@ export default function App() {
         <MapErrorBoundary fallback={<p>Map failed to load. Please refresh.</p>}>
             <MapProvider>
                 <LayoutNoFooter>
-            <AppContent />
-                <Toaster
-                    position="top-center"
-                    richColors
-                    closeButton
-                    toastOptions={{
-                        style: { marginTop: `${LAYOUT_DIMENSIONS.HEADER_HEIGHT + 8}px` },
-                    }}
-                /></LayoutNoFooter>
+                    <AppContent />
+                    <Toaster
+                        position="top-center"
+                        richColors
+                        closeButton
+                        toastOptions={{
+                            style: { marginTop: `${LAYOUT_DIMENSIONS.HEADER_HEIGHT + 8}px` },
+                        }}
+                    />
+                </LayoutNoFooter>
             </MapProvider>
         </MapErrorBoundary>
     );

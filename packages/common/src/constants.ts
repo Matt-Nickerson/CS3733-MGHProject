@@ -66,10 +66,10 @@ export const Patriot22Building = {
     floorPlanPaths: ['/22PatriotPlacePlaceFloorOne', '/22PatriotPlacePlaceFloorTwo', '/22PatriotPlacePlaceFloorThree', '/22PatriotPlacePlaceFloorFour'],
 }
 export const Pat22FloorPlanConstants: floorPlanConstants = {
-    planeWidth: 0,
-    planeHeight: 0,
-    eastOffset: 0,
-    northOffset: 0,
+    planeWidth: 68,
+    planeHeight: 87,
+    eastOffset: -2,
+    northOffset: 5,
 };
 
 const MainSceneCoords: LngLatLike = [-71.106549430016, 42.335842853824396]
@@ -86,10 +86,10 @@ export const MainBuilding = {
     floorPlanPaths: ['/BWMainCampus.png'],
 }
 export const MainFloorPlanConstants: floorPlanConstants = {
-    planeWidth: 0,
-    planeHeight: 0,
-    eastOffset: 0,
-    northOffset: 0,
+    planeWidth: 223,
+    planeHeight: 170,
+    eastOffset: 23,
+    northOffset: 13,
 };
 
 const ChestnutSceneCoords: LngLatLike = [-71.14974760810384, 42.325950820451]
@@ -106,10 +106,10 @@ export const ChestnutBuilding = {
     floorPlanPaths: ['/chestnutFloorOne.png'],
 }
 export const ChestnutFloorPlanConstants: floorPlanConstants = {
-    planeWidth: 0,
-    planeHeight: 0,
-    eastOffset: 0,
-    northOffset: 0,
+    planeWidth: 72,
+    planeHeight: 63,
+    eastOffset: 5,
+    northOffset: 2,
 };
 
 const FaulknerSceneCoords: LngLatLike = [-71.12834142530612, 42.30150822410094]
@@ -126,10 +126,10 @@ export const FaulknerBuilding = {
     floorPlanPaths: ['/falknerFloorOne.png'],
 }
 export const FaulknerFloorPlanConstants: floorPlanConstants = {
-    planeWidth: 0,
-    planeHeight: 0,
-    eastOffset: 0,
-    northOffset: 0,
+    planeWidth: 223,
+    planeHeight: 170,
+    eastOffset: 23,
+    northOffset: 13,
 };
 
 
