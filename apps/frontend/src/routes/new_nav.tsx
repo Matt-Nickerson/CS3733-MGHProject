@@ -33,12 +33,16 @@ type CustomFlyToOptions = Omit<mapboxgl.CameraOptions & mapboxgl.AnimationOption
 
 function AppContent() {
 
-  const handleDepartmentSelect = useCallback((department: string) => {
+const [newDepartment, setNewDepartment] = useState("");
+    const handleDepartmentSelect = useCallback((department: string) => {
     console.log("Department selected in AppContent:", department);
+    setNewDepartment(department);
   }, []);
 
+  const [newDriving, setNewDriving] = useState(false);
   const handleNavigationModeSelect = useCallback((Driving: boolean) => {
     console.log("Was driving selected: ", Driving);
+     setNewDriving(Driving);
   }, []);
 
   const [sidebarOpen, setSidebarOpen] = useState(true)
@@ -108,8 +112,10 @@ function AppContent() {
     }
   }, [activeTab, selectedLocation]);
 
+  const [newHospital, setNewHospital] = useState<Hospital>();
   const handleSelectHospitalFromList = useCallback((hospital: Hospital) => {
     setSelectedLocation(hospital);
+    setNewHospital(hospital);
     setPopupLocation(null);
     setAnimatingMarkerId(hospital.id);
     if (hospital.coordinates) {
@@ -136,6 +142,31 @@ function AppContent() {
         flyTo(targetCenter as [number, number], flyToOptions.zoom, flyToOptions, hospital.id);
     }
   }, [setSelectedLocation, setPopupLocation, setAnimatingMarkerId, flyTo, contextUserLocation, mapInstance]);
+
+  type FormHandlers = {
+    destination: string
+    driving: boolean
+    building: Hospital | null
+  };
+
+  const [form, setForm] = useState<FormHandlers>({
+    destination: newDepartment,
+    driving: newDriving,
+    building: newHospital,
+  });
+
+  useEffect(() => {
+    console.log("Updating form with:", newDepartment, newDriving, newHospital?.name);
+    setForm({
+      destination: newDepartment,
+      driving: newDriving,
+      building: newHospital ?? null,
+    });
+  }, [newDepartment, newDriving, newHospital]);
+  console.log(form?.destination, form?.driving, form?.building?.name, "Matt Test");
+
+
+
 
   const handleViewDirections = useCallback((hospital: Hospital) => {
     setSelectedLocation(hospital);
