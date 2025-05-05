@@ -7,7 +7,7 @@ import {
 } from "common/src/constants.ts"
 import {nodeTypeSchema, nodeTypeType} from '../../../../packages/database/prisma/generated/zod/index.ts';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppHeader, SidebarContainer } from '@/components/map/Layout';
+import { SidebarContainer } from '@/components/map/Layout';
 import { MapProvider, useMap } from '../contexts/MapContext';
 import { MapErrorBoundary } from '@/components/map/MapErrorBoundary';
 import type { Hospital } from '@/types/hospital';
@@ -158,9 +158,13 @@ function AppContent() {
     }
 
     const locationToastShownRef = useRef(false);
+  const prevGeoLoadingRef = useRef<boolean>(geoLoading); // Ref to track previous geoLoading state
 
     useEffect(() => {
-        if (!geoLoading && userLocation && !locationToastShownRef.current) {
+        // Condition to only show toast when geolocation finishes successfully
+    const justFinishedGeolocating = !geoLoading && prevGeoLoadingRef.current;
+
+    if (justFinishedGeolocating && userLocation && !locationToastShownRef.current) {
             toast.success('Your location has been updated.', {
                 icon: <CheckCircle className="h-4 w-4" />,
             });
@@ -168,7 +172,10 @@ function AppContent() {
         }
         if (!userLocation) {
             locationToastShownRef.current = false;
-        }
+        }// Update previous geoLoading state *after* checking the condition
+    prevGeoLoadingRef.current = geoLoading;
+
+    // Dependency array includes userLocation and geoLoading
     }, [geoLoading, userLocation]);
 
     useEffect(() => {
@@ -248,9 +255,9 @@ function AppContent() {
 
     const toggleSidebar = useCallback(() => {
         setSidebarOpen((prev) => !prev);
-        setTimeout(() => {
-            mapInstance?.resize();
-        }, LAYOUT_DIMENSIONS.SIDEBAR_TRANSITION_MS);
+        //setTimeout(() => {
+          //   mapInstance?.resize();
+        //}, LAYOUT_DIMENSIONS.SIDEBAR_TRANSITION_MS);
     }, [mapInstance]);
 
     const sidebarProps: SidebarContentProps = {
@@ -285,13 +292,12 @@ function AppContent() {
 
     return (
         <div className="relative min-h-screen overflow-hidden">
-            <AppHeader />
-            <div className="relative pt-16 h-[calc(100vh-0px)]">
+            <div className="relative  h-[calc(100vh-0px)]">
                 <SidebarContainer isOpen={sidebarOpen} onToggleSidebar={toggleSidebar}>
                     <SidebarContent {...sidebarProps} />
                 </SidebarContainer>
                 <div
-                    className="absolute top-16 bottom-0 left-0 right-0 h-[calc(100%-0px)]"
+                    className="absolute top-0 bottom-0 left-0 right-0 h-full"
                     style={{ zIndex: Z_INDEX.map }}
                 >
                     <MainMap />
@@ -307,7 +313,8 @@ export default function App() {
     return (
         <MapErrorBoundary fallback={<p>Map failed to load. Please refresh.</p>}>
             <MapProvider>
-                <AppContent />
+                <LayoutNoFooter>
+            <AppContent />
                 <Toaster
                     position="top-center"
                     richColors
@@ -315,7 +322,7 @@ export default function App() {
                     toastOptions={{
                         style: { marginTop: `${LAYOUT_DIMENSIONS.HEADER_HEIGHT + 8}px` },
                     }}
-                />
+                /></LayoutNoFooter>
             </MapProvider>
         </MapErrorBoundary>
     );
