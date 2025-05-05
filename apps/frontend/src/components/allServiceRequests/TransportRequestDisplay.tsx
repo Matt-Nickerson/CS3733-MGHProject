@@ -343,12 +343,6 @@ export default function TransportRequestDisplay() {
                                                                             Delete
                                                                         </Button>
 
-                                                                        <Button variant="default" onClick={() => {
-                                                                            setRequestToUpdate(req);
-                                                                            setUpdateOpen(true);
-                                                                        }}>
-                                                                            Update
-                                                                        </Button>
                                                                     </div>
                                                                 </div>
 
