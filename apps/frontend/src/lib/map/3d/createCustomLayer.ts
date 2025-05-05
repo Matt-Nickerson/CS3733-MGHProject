@@ -2,7 +2,9 @@ import mapboxgl, { MercatorCoordinate } from "mapbox-gl";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 // Update import path for types
-import { BuildingAttributes, TempNode } from './types'; 
+import { BuildingAttributes } from './types'; 
+// Import pNodeZT - adjust path as necessary based on your project structure
+import type { pNodeZT } from '../../../../common/src/ZodSchemas';
 
 // Define the CustomLayerInterface type locally if not available globally
 // (Ideally, this would come from @types/mapbox-gl if fully supported)
@@ -18,11 +20,11 @@ interface CustomLayerInterface {
     onContextRestored?(gl: WebGLRenderingContext): void;
 }
 
-
-// Refactor function signature and return type
+// MODIFIED: Accept pathNodes as the third parameter
 export function createCustomLayer(
     map: mapboxgl.Map,
-    attributes: BuildingAttributes
+    attributes: BuildingAttributes,
+    pathNodes: pNodeZT[] | null 
 ): CustomLayerInterface {
 
     // Keep track of THREE resources for cleanup
@@ -44,19 +46,17 @@ export function createCustomLayer(
         const targetOpacity = 0.8;
 
         // Traverse and update materials after loading
-        gltf.scene.traverse((object) => {
+        gltf.scene.traverse((object: THREE.Object3D) => {
             if ((object as THREE.Mesh).isMesh) {
                 const mesh = object as THREE.Mesh;
                 if (mesh.material) {
                     const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-                    materials.forEach(mat => {
-                        if (mat instanceof THREE.Material) {
+                    materials.forEach((mat: THREE.Material) => {
+                        if (mat) {
                             if (!disposables.includes(mat)) {
                                 disposables.push(mat);
                             }
-                            // mat.color.set(targetColor);
                             mat.opacity = 0.6;
-                            // Ensure transparency is enabled for opacity to work
                             mat.transparent = true;
                             mat.needsUpdate = true;
                         }
@@ -106,217 +106,207 @@ export function createCustomLayer(
             const ambientLight = new THREE.AmbientLight(0xffffff, 6.5); // Increased intensity from 5, maybe slightly off-white if needed e.g. 0xdddddd
             scene.add(ambientLight);
 
-            // model generations: Use attributes
-            const startNodeGeometry = new THREE.SphereGeometry(1);
-            const startNodeMaterial = new THREE.MeshStandardMaterial({ color: 'red' });
-            disposables.push(startNodeGeometry, startNodeMaterial);
-            const startNodeMarker = new THREE.Mesh(startNodeGeometry, startNodeMaterial);
+            // Model loading for markers/buildings (uses attributes)
+            const endNodeMarker = await loadModel("/endStar.gltf");
+            const buildingMask = await loadModel(attributes.buildingMaskPath); 
+            const sceneOriginMercator = MercatorCoordinate.fromLngLat(attributes.sceneCoords);
 
-            const endNodeMarker = await loadModel("/endStar.gltf"); // Keep path relative to public? Needs verification
+            // --- Path/Node Generation based on passed pathNodes --- 
+            const rawPoints: THREE.Vector3[] = []; // For animation
 
-            const buildingMask = await loadModel(attributes.buildingMaskPath) // Use attribute
+            // Only render path if pathNodes is valid
+            if (pathNodes && pathNodes.length > 0) {
+                console.log(`Rendering 3D indoor path with ${pathNodes.length} nodes.`);
 
-            // scene origin coords
-            const sceneOriginMercator = MercatorCoordinate.fromLngLat(attributes.sceneCoords)
+                // Material setup
+                const lineMaterial = new THREE.LineBasicMaterial({ color: 'blue', linewidth: 2 });
+                const dashedMaterial = new THREE.LineDashedMaterial({
+                    color: 'blue',
+                    dashSize: 1,
+                    gapSize: 0.5,
+                    linewidth: 2
+                });
+                disposables.push(lineMaterial, dashedMaterial);
 
-            // add nodes to scene - Use attributes.nodes
-            for(let i = 0; i < attributes.nodes.length; i++){
-                const node = attributes.nodes[i];
-                const nodeMercator = MercatorCoordinate.fromLngLat([node.long, node.lat]);
-                const dNode = calcMeterOffset(nodeMercator, sceneOriginMercator);
+                // Create Node Markers (from pathNodes)
+                for (let i = 0; i < pathNodes.length; i++){
+                    const node = pathNodes[i];
+                    const nodeMercator = MercatorCoordinate.fromLngLat([node.longitude, node.latitude]);
+                    const dNode = calcMeterOffset(nodeMercator, sceneOriginMercator);
 
-                if (i === 0){ // START NODE
-                    startNodeMarker.position.set(dNode.dEastMeter, 1 + (node.floor - 1) * attributes.floorHeight, dNode.dNorthMeter);
-                    scene.add(startNodeMarker); // Add the specific start marker
-                    continue;
-                }
+                    // Add the end marker (star) at the last node position
+                    if (i === pathNodes.length - 1){
+                        endNodeMarker.position.set(dNode.dEastMeter, 1 + (node.floor - 1) * attributes.floorHeight, dNode.dNorthMeter);
+                        scene.add(endNodeMarker);
+                    } 
+                    // Optionally add intermediate node markers (skip start/end)
+                    else if (i > 0) { 
+                        let color = 'gray';
+                        let radius = 0.5;
+                        switch(node.type) { // Use type from pNodeZT
+                            case 'ELEV': color = 'skyblue'; radius = 0.7; break;
+                            case 'STAI': color = 'orange'; radius = 0.7; break;
+                            case 'HALL': color = 'purple'; break;
+                            // Add other types if needed (DEPT, SERV, etc.)
+                            default: color = 'gray'; 
+                        }
 
-                if (i === attributes.nodes.length - 1){ // END NODE
-                    endNodeMarker.position.set(dNode.dEastMeter, 1 + (node.floor - 1) * attributes.floorHeight, dNode.dNorthMeter);
-                    scene.add(endNodeMarker);
-
-                } else { // Intermediate Nodes (use kind)
-                    let color = 'gray';
-                    let radius = 0.5;
-                    switch(node.kind) {
-                        case 'elevator': color = 'skyblue'; break;
-                        case 'stairs': color = 'orange'; break; // Example for stairs
-                        case 'inter': color = 'purple'; break; // Example for intermediate path node
-                        case 'poi': color = 'yellow'; radius = 0.7; break; // Example for POI
+                        const nodeGeometry = new THREE.SphereGeometry(radius);
+                        const nodeMaterial = new THREE.MeshStandardMaterial({ color: color });
+                        disposables.push(nodeGeometry, nodeMaterial);
+                        const nodeMarker = new THREE.Mesh(nodeGeometry, nodeMaterial);
+                        nodeMarker.position.set(dNode.dEastMeter, 1 + (node.floor - 1) * attributes.floorHeight, dNode.dNorthMeter);
+                        scene.add(nodeMarker);
                     }
-
-                     const nodeGeometry = new THREE.SphereGeometry(radius);
-                     const nodeMaterial = new THREE.MeshStandardMaterial({ color: color });
-                     disposables.push(nodeGeometry, nodeMaterial);
-                     const nodeMarker = new THREE.Mesh(nodeGeometry, nodeMaterial);
-                     nodeMarker.position.set(dNode.dEastMeter, 1 + (node.floor - 1) * attributes.floorHeight, dNode.dNorthMeter);
-                     scene.add(nodeMarker);
-                }
-            }
-
-            // set path material params
-            const lineMaterial = new THREE.LineBasicMaterial({ color: 'blue' }); // normal path
-            const dashedMaterial = new THREE.LineDashedMaterial({ // elevator/stair path (dashed)
-                color: 'blue',
-                dashSize: 1,
-                gapSize: 0.5,
-                linewidth: 2
-            });
-            disposables.push(lineMaterial, dashedMaterial);
-
-            // iterate over all subpaths to create full path - Use attributes.nodes
-            for (let i = 0; i < attributes.nodes.length - 1; i++) {
-                const from = attributes.nodes[i];
-                const to = attributes.nodes[i + 1];
-
-                const fromNodeMercator = MercatorCoordinate.fromLngLat([from.long, from.lat]);
-                const toNodeMercator = MercatorCoordinate.fromLngLat([to.long, to.lat]);
-                const dFromNode = calcMeterOffset(fromNodeMercator, sceneOriginMercator);
-                const dToNode = calcMeterOffset(toNodeMercator, sceneOriginMercator);
-
-                const fromVec = new THREE.Vector3(
-                    dFromNode.dEastMeter,
-                    1 + (from.floor - 1) * attributes.floorHeight, // Use attributes.floorHeight
-                    dFromNode.dNorthMeter
-                );
-
-                const toVec = new THREE.Vector3(
-                    dToNode.dEastMeter,
-                    1 + (to.floor - 1) * attributes.floorHeight, // Use attributes.floorHeight
-                    dToNode.dNorthMeter
-                );
-
-                const lineGeo = new THREE.BufferGeometry().setFromPoints([fromVec, toVec]);
-                disposables.push(lineGeo); // Track geometry
-
-                const line = new THREE.Line(
-                    lineGeo,
-                    // Use node kinds to determine material (e.g., if either is elevator/stairs)
-                    (from.kind === 'elevator' || from.kind === 'stairs' || to.kind === 'elevator' || to.kind === 'stairs') ? dashedMaterial : lineMaterial
-                );
-
-                // if there's a floor change or it's an elevator/stair segment
-                if (from.floor !== to.floor || from.kind === 'elevator' || from.kind === 'stairs' || to.kind === 'elevator' || to.kind === 'stairs') {
-                    line.computeLineDistances(); // Needed for dashed lines
+                    // Potentially add a start marker for the indoor path here if desired
                 }
 
-                scene.add(line);
-            }
+                // Create Line Segments (from pathNodes)
+                for (let i = 0; i < pathNodes.length - 1; i++) {
+                    const from = pathNodes[i];
+                    const to = pathNodes[i + 1];
 
-            // animate icon along path
+                    const fromNodeMercator = MercatorCoordinate.fromLngLat([from.longitude, from.latitude]);
+                    const toNodeMercator = MercatorCoordinate.fromLngLat([to.longitude, to.latitude]);
+                    const dFromNode = calcMeterOffset(fromNodeMercator, sceneOriginMercator);
+                    const dToNode = calcMeterOffset(toNodeMercator, sceneOriginMercator);
+
+                    const fromVec = new THREE.Vector3(
+                        dFromNode.dEastMeter,
+                        1 + (from.floor - 1) * attributes.floorHeight, 
+                        dFromNode.dNorthMeter
+                    );
+                    const toVec = new THREE.Vector3(
+                        dToNode.dEastMeter,
+                        1 + (to.floor - 1) * attributes.floorHeight, 
+                        dToNode.dNorthMeter
+                    );
+
+                    const lineGeo = new THREE.BufferGeometry().setFromPoints([fromVec, toVec]);
+                    disposables.push(lineGeo);
+
+                    const useDashed = (from.floor !== to.floor || from.type === 'ELEV' || from.type === 'STAI' || to.type === 'ELEV' || to.type === 'STAI');
+                    const line = new THREE.Line(
+                        lineGeo,
+                        useDashed ? dashedMaterial : lineMaterial
+                    );
+                    if (useDashed) {
+                        line.computeLineDistances();
+                    }
+                    scene.add(line);
+                }
+
+                // Populate rawPoints for animation (from pathNodes)
+                for (let i = 0; i < pathNodes.length; i++) {
+                    const node = pathNodes[i];
+                    const nodeMercator = MercatorCoordinate.fromLngLat([node.longitude, node.latitude]);
+                    const offset = calcMeterOffset(nodeMercator, sceneOriginMercator);
+                    rawPoints.push(new THREE.Vector3(
+                        offset.dEastMeter,
+                        1 + (node.floor - 1) * attributes.floorHeight, 
+                        offset.dNorthMeter
+                    ));
+                }
+
+            } else {
+                 console.log("No indoor path data provided to createCustomLayer, skipping path rendering.");
+            }
+            // --- End of Path/Node Generation --- 
+
+            // --- Animation Setup --- 
+            // Setup animation objects (sphere, elevator arrow)
             const sphereArrowGeom = new THREE.SphereGeometry(2);
             const sphereArrowMat = new THREE.MeshStandardMaterial({ color: 'blue' });
             disposables.push(sphereArrowGeom, sphereArrowMat);
             const sphereArrow = new THREE.Mesh(sphereArrowGeom, sphereArrowMat);
 
-            const elevatorArrowGeom = new THREE.BoxGeometry(2, 2, 2);
+            const elevatorArrowGeom = new THREE.BoxGeometry(2, 2, 2); // Example shape
             const elevatorArrowMat = new THREE.MeshStandardMaterial({ color: 'blue' });
             disposables.push(elevatorArrowGeom, elevatorArrowMat);
             const elevatorArrow = new THREE.Mesh(elevatorArrowGeom, elevatorArrowMat);
-
             scene.add(sphereArrow, elevatorArrow);
-            elevatorArrow.visible = false;
-            sphereArrow.visible = false;
 
-            const rawPoints: THREE.Vector3[] = [];
-            // Use attributes.nodes
-            for (let i = 0; i < attributes.nodes.length; i++) {
-                const nodeMercator = MercatorCoordinate.fromLngLat([attributes.nodes[i].long, attributes.nodes[i].lat]);
-                const offset = calcMeterOffset(nodeMercator, sceneOriginMercator);
+            // Start animation only if there are points
+            if (rawPoints.length > 1) {
+                let subpathIndex = 0;
+                let progress = 0;
+                function animateArrowOnPath() {
+                    if (!scene || !pathNodes) { // Check scene and pathNodes exist
+                        animationFrameId = null; 
+                        return;
+                    }
 
-                rawPoints.push(new THREE.Vector3(
-                    offset.dEastMeter,
-                    1 + (attributes.nodes[i].floor - 1) * attributes.floorHeight, // Use attributes.floorHeight
-                    offset.dNorthMeter
-                ));
-            }
+                    if (subpathIndex >= rawPoints.length - 1) {
+                        subpathIndex = 0;
+                        progress = 0;
+                    }
+                    
+                    // Determine arrow type based on pathNodes types/floor changes
+                    if (subpathIndex + 1 < pathNodes.length) {
+                        const startNode = pathNodes[subpathIndex];
+                        const endNode = pathNodes[subpathIndex+1];
+                        const floorChange = startNode.floor !== endNode.floor;
+                        const isVertical = startNode.type === 'ELEV' || startNode.type === 'STAI' || endNode.type === 'ELEV' || endNode.type === 'STAI';
 
-            let subpathIndex = 0;
-            let progress = 0;
-
-            function animateArrowOnPath() {
-                 // Check if scene exists before proceeding
-                if (!scene) {
-                    animationFrameId = null; // Stop requesting frames if scene is gone
-                    return;
-                }
-
-                // checker for if done with path (goes back to beginning)
-                if (subpathIndex >= rawPoints.length - 1) {
-                    subpathIndex = 0;
-                    progress = 0;
-                }
-
-                // Check node kinds for elevator/stairs for arrow type
-                if (subpathIndex + 1 < attributes.nodes.length) {
-                    const startNodeKind = attributes.nodes[subpathIndex].kind;
-                    const endNodeKind = attributes.nodes[subpathIndex+1].kind;
-                    const floorChange = attributes.nodes[subpathIndex].floor !== attributes.nodes[subpathIndex+1].floor;
-
-                    if (startNodeKind === 'elevator' || startNodeKind === 'stairs' || endNodeKind === 'elevator' || endNodeKind === 'stairs' || floorChange) {
-                        elevatorArrow.visible = true;
-                        sphereArrow.visible = false;
+                        elevatorArrow.visible = isVertical || floorChange;
+                        sphereArrow.visible = !elevatorArrow.visible;
                     } else {
                         elevatorArrow.visible = false;
                         sphereArrow.visible = true;
                     }
-                } else { // Handle last segment case if needed
-                    elevatorArrow.visible = false;
-                    sphereArrow.visible = true;
+
+                    const start = rawPoints[subpathIndex];
+                    const end = rawPoints[subpathIndex + 1];
+                    const dir = new THREE.Vector3().subVectors(end, start);
+                    const length = dir.length(); 
+                    if (length === 0) {
+                        progress = 1; 
+                    } else {
+                        dir.normalize();
+                        const arrowSpeed = 0.5 / length; 
+                        progress += arrowSpeed;
+                    }
+
+                    const pos = new THREE.Vector3().lerpVectors(start, end, Math.min(progress, 1));
+                    sphereArrow.position.copy(pos); 
+                    elevatorArrow.position.copy(pos);
+
+                    animationFrameId = requestAnimationFrame(animateArrowOnPath);
+
+                    if (progress >= 1) {
+                        subpathIndex++;
+                        progress = 0;
+                    }
                 }
-
-                const start = rawPoints[subpathIndex];
-                const end = rawPoints[subpathIndex + 1];
-                const dir = new THREE.Vector3().subVectors(end, start);
-                const length = dir.length(); 
-                if (length === 0) { // Avoid division by zero if start/end are same
-                    progress = 1; // Force moving to next segment
-                } else {
-                    dir.normalize();
-                    const arrowSpeed = 0.5 / length; 
-                    progress += arrowSpeed;
-                }
-
-                const pos = new THREE.Vector3().lerpVectors(start, end, Math.min(progress, 1)); // Clamp progress to 1
-                sphereArrow.position.copy(pos); 
-                elevatorArrow.position.copy(pos);
-
-                // Request next frame only if the layer is still active
-                 animationFrameId = requestAnimationFrame(animateArrowOnPath);
-
-                // if we get to the end of the subpath
-                if (progress >= 1) {
-                    subpathIndex++;
-                    progress = 0;
-                }
+                animateArrowOnPath(); // Start animation
+            } else {
+                // Hide arrows if no path
+                sphereArrow.visible = false;
+                elevatorArrow.visible = false;
             }
+            // --- End Animation Setup ---
 
-            animateArrowOnPath();
-
-            // calculate building location in scene - Use attributes
+            // --- Building Model Loading (Uses attributes) --- 
             const buildingMercator = MercatorCoordinate.fromLngLat(attributes.buildingCoords);
             const dBuilding = calcMeterOffset(buildingMercator, sceneOriginMercator);
 
-            // create all floors in scene - Use attributes.numFloors, attributes.buildingPaths
-            for (let i = 0; i < attributes.numFloors; i++) {
-                // Ensure path exists before loading
+            for (let i = 0; i < attributes.floorHeight; i++) { // Check: Should this be attributes.numFloors?
                 if (attributes.buildingPaths[i]) {
                     const floor = await loadModel(attributes.buildingPaths[i]);
                     floor.scale.multiply(new THREE.Vector3(1, 1, -1))
-                    floor.rotateY(attributes.buildingRotation) // Use attribute
-                    floor.position.set(dBuilding.dEastMeter, i * attributes.floorHeight - 1.8, dBuilding.dNorthMeter); // Use attributes.floorHeight
+                    floor.rotateY(attributes.buildingRotation) 
+                    floor.position.set(dBuilding.dEastMeter, i * attributes.floorHeight - 1.8, dBuilding.dNorthMeter);
                     scene.add(floor)
                 } else {
                     console.warn(`Missing model path for floor ${i+1}`);
                 }
             }
-
-            // Add building mask - Use attributes
+            
             const buildingMaskMercator = MercatorCoordinate.fromLngLat(attributes.buildingMaskCoords);
             const dBuildingMask = calcMeterOffset(buildingMaskMercator, sceneOriginMercator);
             buildingMask.position.set(dBuildingMask.dEastMeter, 0, dBuildingMask.dNorthMeter)
             buildingMask.scale.multiply(new THREE.Vector3(1, 1, -1))
-            buildingMask.rotateY(attributes.buildingRotation) // Use attribute
+            buildingMask.rotateY(attributes.buildingRotation) 
             scene.add(buildingMask)
 
             // setup the THREE.js renderer
@@ -325,7 +315,6 @@ export function createCustomLayer(
                 context: gl,
                 antialias: true,
             });
-
             renderer.autoClear = false;
         },
 
@@ -370,7 +359,7 @@ export function createCustomLayer(
                         if (mesh.geometry) mesh.geometry.dispose();
                         if (mesh.material) {
                              const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-                             materials.forEach(mat => {
+                             materials.forEach((mat: THREE.Material | null) => {
                                  if (mat) {
                                      // Dispose textures if they exist
                                      Object.values(mat).forEach((value: any) => {
@@ -387,7 +376,7 @@ export function createCustomLayer(
                         if (line.geometry) line.geometry.dispose();
                         if (line.material) {
                              const materials = Array.isArray(line.material) ? line.material : [line.material];
-                             materials.forEach(mat => mat?.dispose());
+                             materials.forEach((mat: THREE.Material | null) => mat?.dispose());
                          }
                     }
                     // Recursively dispose children

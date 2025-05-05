@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import type mapboxgl from 'mapbox-gl';
 import { useMap } from '@/contexts/MapContext';
 import { createCustomLayer } from '@/lib/map/3d/createCustomLayer';
 import type { BuildingAttributes } from '@/lib/map/3d/types';
+// Import the backend node type (adjust path if necessary)
+import type { pNodeZT } from '../../../../common/src/ZodSchemas'; 
 // Assume BuildingAttributes data is stored in constants, keyed by hospital ID
 import { MAP_LAYER_IDS, MAP_LAYER_BEFORE_ID, HOSPITAL_BUILDING_ATTRIBUTES, CUSTOM_BUILDING_ZOOM_THRESHOLD } from '@/lib/constants';
 
@@ -20,7 +22,13 @@ interface CustomLayerInterface {
     // ... other optional methods
 }
 
-export function Custom3DLayerManager() {
+// Define props for the component
+interface Custom3DLayerManagerProps {
+  indoorPathNodes: pNodeZT[] | null;
+}
+
+// Update component signature to accept props
+export function Custom3DLayerManager({ indoorPathNodes }: Custom3DLayerManagerProps) {
     const { map, zoom, selectedLocation } = useMap();
     // Keep track of the ID currently added to the map
     const activeLayerIdRef = useRef<string | null>(null);
@@ -77,7 +85,7 @@ export function Custom3DLayerManager() {
                     console.log("Simplified: Hiding default buildings.");
                 }
 
-                // Check if the target layer needs to change
+                // Check if the target layer needs to change OR if path data has changed
                 if (activeLayerIdRef.current !== targetLayerId) {
                     console.log(`Simplified: Target changed. Old: ${activeLayerIdRef.current}, New: ${targetLayerId}`);
                     
@@ -89,10 +97,11 @@ export function Custom3DLayerManager() {
 
                     // Add the new layer if there is one
                     if (targetLayerId && targetAttributes) {
-                        console.log(`Simplified Adding new: ${targetLayerId}`);
+                        console.log(`Simplified Adding new: ${targetLayerId} with path nodes:`, indoorPathNodes);
                         // DOUBLE CHECK right before adding
                         if (!map.getLayer(targetLayerId)) {
-                             const newLayer = createCustomLayer(map, targetAttributes);
+                             // Pass indoorPathNodes as the third argument
+                             const newLayer = createCustomLayer(map, targetAttributes, indoorPathNodes);
                              // Check AGAIN before adding, just in case createCustomLayer took time
                              if (!map.getLayer(newLayer.id)) { 
                                  map.addLayer(newLayer, MAP_LAYER_BEFORE_ID);
@@ -119,7 +128,7 @@ export function Custom3DLayerManager() {
             activeLayerIdRef.current = null;
         }
 
-    }, [map, zoom, selectedLocation]); // Dependencies trigger update
+    }, [map, zoom, selectedLocation, indoorPathNodes]); // Dependencies trigger update
 
      // Cleanup effect: Remove the active layer if the component unmounts
      useEffect(() => {
