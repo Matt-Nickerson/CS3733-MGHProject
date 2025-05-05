@@ -1,6 +1,7 @@
 'use client';
 import {z} from 'zod'
 import {
+    ChestnutBuilding,
     MainBuilding,
     Patriot20Building,
     Patriot22Building
@@ -10,7 +11,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { SidebarContainer } from '@/components/map/Layout';
 import { MapProvider, useMap } from '../contexts/MapContext';
 import { MapErrorBoundary } from '@/components/map/MapErrorBoundary';
-import type { Hospital } from '@/types/hospital';
+import {Hospital, TransportMode} from '@/types/hospital';
 import {
     DEFAULT_FLY_TO_OPTIONS,
     HOSPITAL_SPECIFIC_VIEWS,
@@ -32,8 +33,22 @@ import { useQuery } from '@tanstack/react-query';
 import { useTRPC } from '@/database/trpc.ts';
 import {NodeTypeZod} from "common/src/ZodSchemas.ts";
 import {EnrichedRoute} from "@/lib/services/directions.ts";
-import {useDirections} from "@/lib/hooks/useDirections.ts";
+import { useDirections } from '@/lib/hooks/useDirections.ts';
+import LayoutNoFooter from '@/components/LayoutNoFooter.tsx';
+import { useMutation } from '@tanstack/react-query';
 
+const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
+const [selectedHospital, setSelectedHospital] = useState<Hospital | null>(null);
+const [transportMode, setTransportMode] = useState('drive');
+
+const { isLoading, error, currentRoute, getDropOffInfo } = useDirections(
+    userLocation,
+    selectedHospital,
+    transportMode as "drive" | "walk" | "transit"
+);
+
+const dropOffInfo = getDropOffInfo();
+const [lng, lat] = dropOffInfo.coordinates!
 
 
 type CustomFlyToOptions = Omit<mapboxgl.CameraOptions & mapboxgl.AnimationOptions, 'center'>;
@@ -74,8 +89,8 @@ function AppContent() {
         trpc.search.getPath.queryOptions({
             buildingName: form?.building ?? '',
             endDeptName: form?.destination ?? '',
-            dropOffLatitude: endMapsLocation.lat ?? 0,
-            dropOffLongitude: endMapsLocation.lng ?? 0,
+            dropOffLatitude: lat ?? 0,
+            dropOffLongitude: lng ?? 0,
             driving: form?.driving ?? false,
         })
     );
@@ -83,8 +98,8 @@ function AppContent() {
     useEffect(() => {
         if (search.data) {
             const startPoint = {
-                latitude: endMapsLocation.lat,
-                longitude: endMapsLocation.lng,
+                latitude: lat,
+                longitude: lng,
                 floor: 1,
                 type: NodeTypeZod.enum.Intermediary
             };
@@ -98,7 +113,7 @@ function AppContent() {
                     type: node.type,
                 }));
 
-                const hasValidEndLocation = endMapsLocation.lat !== 0 && endMapsLocation.lng !== 0;
+                const hasValidEndLocation = lat !== 0 && lng !== 0;
                 const path = [...(hasValidEndLocation ? [startPoint] : []), ...formattedCoords];
 
                 draw2DPath(path);
@@ -145,7 +160,7 @@ function AppContent() {
     function getBuildingInfo(buildingName: string){
         switch (buildingName) {
             case "Chestnut Hill Medical Center":
-                return
+                return ChestnutBuilding
             case "20 Patriot Place":
                 return Patriot20Building
             case "22 Patriot Place":

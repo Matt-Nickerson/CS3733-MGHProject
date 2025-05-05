@@ -65,3 +65,31 @@ export const MainBuilding = {
     buildingMaskCoords: MainBuildingMaskCoords,
     floorPlanPaths: ['/BWMainCampus.png'],
 }
+
+const ChestnutSceneCoords: LngLatLike = [-71.14974760810384, 42.325950820451]
+const ChestnutBuildingCoords: LngLatLike = [-71.1500853668773, 42.325693309988054]
+const ChestnutBuildingMaskCoords: LngLatLike = [-71.1500853668773, 42.325693309988054]
+export const ChestnutBuilding = {
+    sceneCoords: ChestnutSceneCoords,
+    buildingCoords: ChestnutBuildingCoords,
+    buildingPaths: ["/ChestnutFloor1.gltf"], // one per floor
+    buildingMaskPath: "/ChestnutExterior.gltf",
+    buildingRotation: 0,
+    floorHeight: 25,
+    buildingMaskCoords: ChestnutBuildingMaskCoords,
+    floorPlanPaths: ['/chestnutFloorOne.png'],
+}
+
+const FaulknerSceneCoords: LngLatLike = [-71.12834142530612, 42.30150822410094]
+const FaulknerBuildingCoords: LngLatLike = [-71.12855652822122, 42.300928445283546]
+const FaulknerBuildingMaskCoords: LngLatLike = [-71.12855652822122, 42.300928445283546]
+export const FaulknerBuilding = {
+    sceneCoords: FaulknerSceneCoords,
+    buildingCoords: FaulknerBuildingCoords,
+    buildingPaths: ["/FaulknerFloor1.gltf"], // one per floor
+    buildingMaskPath: "/FaulknerExterior.gltf",
+    buildingRotation: 0,
+    floorHeight: 45,
+    buildingMaskCoords: FaulknerBuildingMaskCoords,
+    floorPlanPaths: ['/falknerFloorOne.png'],
+}
