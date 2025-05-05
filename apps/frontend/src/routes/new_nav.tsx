@@ -6,8 +6,8 @@ import { MapErrorBoundary } from "@/components/map/MapErrorBoundary"
 
 import {z} from 'zod'
 import {
-    ChestnutBuilding,
-    MainBuilding,
+    ChestnutBuilding, ChestnutFloorPlanConstants, FaulknerBuilding, FaulknerFloorPlanConstants,
+    MainBuilding, MainFloorPlanConstants, Pat20FloorPlanConstants, Pat22FloorPlanConstants,
     Patriot20Building,
     Patriot22Building
 } from "common/src/constants.ts"
@@ -197,7 +197,7 @@ function AppContent() {
                 latitude: routeLat,
                 longitude: routeLng,
                 floor: 1,
-                type: NodeTypeZod.enum.Intermediary
+                type: NodeTypeZod.enum.Intermediary,
             };
 
             // if driving, draw 2d path to parking lot from drop off
@@ -229,16 +229,18 @@ function AppContent() {
             }
 
             // get file paths
-            const buildingInfo = getBuildingInfo(form.building?.name)
+            const buildingInfo = getBuildingInfo(form.building?.name);
+
+            const imageConstants = buildingInfo!.consts
             const building = {
-                sceneCoords: buildingInfo!.sceneCoords,
-                buildingCoords: buildingInfo!.buildingCoords,
-                buildingPaths: buildingInfo!.buildingPaths,
-                buildingMaskPath: buildingInfo!.buildingMaskPath,
-                buildingRotation: buildingInfo!.buildingRotation,
-                floorHeight: buildingInfo!.floorHeight,
-                buildingMaskCoords: buildingInfo!.buildingMaskCoords,
-                floorPlanPaths: buildingInfo!.floorPlanPaths,
+                sceneCoords: buildingInfo!.building.sceneCoords,
+                buildingCoords: buildingInfo!.building.buildingCoords,
+                buildingPaths: buildingInfo!.building.buildingPaths,
+                buildingMaskPath: buildingInfo!.building.buildingMaskPath,
+                buildingRotation: buildingInfo!.building.buildingRotation,
+                floorHeight: buildingInfo!.building.floorHeight,
+                buildingMaskCoords: buildingInfo!.building.buildingMaskCoords,
+                floorPlanPaths: buildingInfo!.building.floorPlanPaths,
                 nodes: toDeptPath,
             };
         }
@@ -248,15 +250,15 @@ function AppContent() {
         if (!buildingName) return undefined;
         switch (buildingName) {
             case "Chestnut Hill Medical Center":
-                return ChestnutBuilding
+                return { building: ChestnutBuilding, consts: ChestnutFloorPlanConstants}
             case "20 Patriot Place":
-                return Patriot20Building
+                return { building: Patriot20Building, consts: Pat20FloorPlanConstants };
             case "22 Patriot Place":
-                return Patriot22Building
+                return { building: Patriot22Building, consts: Pat22FloorPlanConstants };
             case "Faulkner Hospital":
-                return
+                return { building: FaulknerBuilding, consts: FaulknerFloorPlanConstants };
             case "Main Campus":
-                return MainBuilding
+                return { building: MainBuilding, consts: MainFloorPlanConstants };
         }
     }
 
