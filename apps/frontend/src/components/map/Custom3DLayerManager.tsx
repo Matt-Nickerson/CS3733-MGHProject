@@ -30,8 +30,10 @@ interface Custom3DLayerManagerProps {
 // Update component signature to accept props
 export function Custom3DLayerManager({ indoorPathNodes }: Custom3DLayerManagerProps) {
     const { map, zoom, selectedLocation } = useMap();
+    // Keep track of the ID currently added to the map
     const activeLayerIdRef = useRef<string | null>(null);
-    const currentPathNodesRef = useRef<pNodeZT[] | null>(null); // Keep ref to compare path changes
+    // Add ref to track current path nodes to detect changes
+    const currentPathNodesRef = useRef<pNodeZT[] | null>(null);
 
     useEffect(() => {
         if (!map || map._removed) return;
@@ -48,8 +50,12 @@ export function Custom3DLayerManager({ indoorPathNodes }: Custom3DLayerManagerPr
             targetLayerId = `custom-3d-${targetHospitalId}`; 
         }
 
-        // Check if path nodes have materially changed since the last run of this effect for the *current* active layer
+        // Check if path nodes have changed
         const pathNodesChanged = JSON.stringify(currentPathNodesRef.current) !== JSON.stringify(indoorPathNodes);
+        if (pathNodesChanged) {
+            console.log("Path nodes changed, will force layer recreation");
+            currentPathNodesRef.current = indoorPathNodes ? [...indoorPathNodes] : null;
+        }
 
         console.log(`Update - Zoom: ${zoom.toFixed(2)}, Threshold: ${zoomThreshold}, Target ID: ${targetLayerId}, Active ID: ${activeLayerIdRef.current}, Path Changed: ${pathNodesChanged}`);
 
@@ -74,11 +80,10 @@ export function Custom3DLayerManager({ indoorPathNodes }: Custom3DLayerManagerPr
 
                 // Remove active custom layer if it exists
                 if (activeLayerIdRef.current && map.getLayer(activeLayerIdRef.current)) {
-                    console.log(`Zoom Out: Removing layer ${activeLayerIdRef.current}`);
+                    console.log(`Simplified Zoom Out: Removing layer ${activeLayerIdRef.current}`);
                     map.removeLayer(activeLayerIdRef.current);
                 }
                 activeLayerIdRef.current = null; // Clear active ref
-                currentPathNodesRef.current = null; // Clear path ref when zoomed out
 
             } else {
                 // ZOMMED IN: Hide default, manage custom
@@ -89,48 +94,38 @@ export function Custom3DLayerManager({ indoorPathNodes }: Custom3DLayerManagerPr
                     console.log("Simplified: Hiding default buildings.");
                 }
 
-                // --- Determine if layer needs recreation --- 
-                const needsRecreation =
-                    // Case 1: Selected hospital changed
-                    (activeLayerIdRef.current !== targetLayerId) || 
-                    // Case 2: Path changed for the currently active hospital
-                    (pathNodesChanged && activeLayerIdRef.current !== null && activeLayerIdRef.current === targetLayerId);
-
-                if (needsRecreation) {
-                    console.log(`Layer recreation needed - Target change: ${activeLayerIdRef.current !== targetLayerId}, Path change for active: ${pathNodesChanged && activeLayerIdRef.current === targetLayerId}`);
+                // Check if the target layer needs to change OR if path data has changed
+                if (activeLayerIdRef.current !== targetLayerId || (pathNodesChanged && targetLayerId)) {
+                    console.log(`Layer update needed - Target changed: ${activeLayerIdRef.current !== targetLayerId}, Path changed: ${pathNodesChanged}`);
                     
-                    // 1. Remove the currently active layer (if one exists)
+                    // Remove the old layer if it exists
                     if (activeLayerIdRef.current && map.getLayer(activeLayerIdRef.current)) {
                          console.log(`Removing old layer: ${activeLayerIdRef.current}`);
                          map.removeLayer(activeLayerIdRef.current);
                     }
 
-                    // 2. Add the new target layer (if there is one)
+                    // Add the new layer if there is one
                     if (targetLayerId && targetAttributes) {
                         console.log(`Adding new layer: ${targetLayerId} with ${indoorPathNodes?.length || 0} path nodes`);
+                        // DOUBLE CHECK right before adding
                         if (!map.getLayer(targetLayerId)) {
+                             // Pass indoorPathNodes as the third argument
                              const newLayer = createCustomLayer(map, targetAttributes, indoorPathNodes);
+                             // Check AGAIN before adding, just in case createCustomLayer took time
                              if (!map.getLayer(newLayer.id)) { 
                                  map.addLayer(newLayer, MAP_LAYER_BEFORE_ID);
                              } else {
-                                 console.warn(`Layer ${newLayer.id} existed just before addLayer call.`);
+                                  console.warn(`Layer ${newLayer.id} existed just before addLayer call.`);
                              }
                         } else {
                             console.warn(`Layer ${targetLayerId} already exists unexpectedly.`);
                         }
-                        // Set the newly added layer as active
-                        activeLayerIdRef.current = targetLayerId;
-                    } else {
-                        // No target layer to add, ensure active ref is null
-                        activeLayerIdRef.current = null;
                     }
-                } 
-                // --- End Layer Recreation Logic --- 
+                    // Update the active ref to the new target (even if it's null)
+                    activeLayerIdRef.current = targetLayerId;
+                }
+                // else: Correct layer is already active with same path data, no change needed
             }
-
-            // Update path ref *after* comparison and potential recreation
-            // Use deep copy to ensure comparison works next time
-            currentPathNodesRef.current = indoorPathNodes ? JSON.parse(JSON.stringify(indoorPathNodes)) : null;
 
         } catch (error) {
             console.error("Error managing 3D layers:", error);
