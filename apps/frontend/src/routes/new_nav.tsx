@@ -12,7 +12,7 @@ import {
     Patriot22Building
 } from "common/src/constants.ts"
 import {nodeTypeSchema, nodeTypeType} from '../../../../packages/database/prisma/generated/zod/index.ts';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {Hospital, TransportMode} from '@/types/hospital';
 import {
     DEFAULT_FLY_TO_OPTIONS,
@@ -52,7 +52,7 @@ function AppContent() {
         transportMode as "drive" | "walk" | "transit"
     );
 
-    const dropOffInfo = getDropOffInfo();
+    const dropOffInfo = useMemo(() => getDropOffInfo(), [getDropOffInfo]);
 
     let [lng, lat] = [0, 0]
     if (dropOffInfo.coordinates){
