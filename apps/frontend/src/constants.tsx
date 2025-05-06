@@ -39,7 +39,7 @@ export const overlays: OverlayImage[][] = [
             },
         },
         {
-            imageUrl: "/falknerfloorone.png",
+            imageUrl: "/falknerFloorOne.png",
             bounds: {
                 north: 42.30250258195755,
                 south: 42.300903146614,
