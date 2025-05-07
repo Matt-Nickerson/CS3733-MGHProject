@@ -33,11 +33,11 @@ import SecurityRequestForm from "@/components/SecurityRequestForm.tsx";
 
 function LanguageForm(props: {
     defaultValues: {
-        language: any;
+        language: string;
         startTime: Date;
         endTime: Date;
-        location: any;
-        additionalNotes: any;
+        location: string;
+        additionalNotes: string;
     };
     mode: string;
     onClose: () => void;
@@ -177,7 +177,7 @@ export default function TransportRequestDisplay() {
         }
 
     const [updateOpen, setUpdateOpen] = useState(false);
-    const [requestToUpdate, setRequestToUpdate] = useState<any | null>(null);
+    const [requestToUpdate, setRequestToUpdate] = useState<object | null>(null);
 
         return (
 
