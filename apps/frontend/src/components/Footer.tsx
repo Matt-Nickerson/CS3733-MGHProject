@@ -7,10 +7,9 @@ const Footer = () => {
                 <div>
             <p className="text-sm">&copy; 2025 Brigham and Women's Hospital. All rights reserved.</p>
             <div className="flex space-x-4 mt-2">
-                <a href="/privacy" className="hover:underline hover:decoration-[#F6BD38] text-sm">Privacy Policy</a>
-                <a href="/privacy" className="hover:underline hover:decoration-[#F6BD38] text-sm">Patient Privacy Notice</a>
-                <a href="/terms" className="hover:underline hover:decoration-[#F6BD38] text-sm">Terms of Service</a>
-                <a href="/contact" className="hover:underline hover:decoration-[#F6BD38] text-sm">Contact Us</a>
+                <a href="/directory" className="hover:underline hover:decoration-[#F6BD38] text-sm">Directory</a>
+                <a href="/credits" className="hover:underline hover:decoration-[#F6BD38] text-sm">Credits</a>
+                <a href="/about" className="hover:underline hover:decoration-[#F6BD38] text-sm">About</a>
             </div>
             </div>
                 <a href='/'>
