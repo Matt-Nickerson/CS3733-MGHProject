@@ -30,6 +30,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 import { useSpeechSynthesis } from '@/lib/hooks/useSpeechSynthesis';
+import polyline from "@mapbox/polyline";
 
 interface DirectionsCardProps {
   hospital: Hospital | null;
@@ -115,6 +116,131 @@ export function DirectionsCard({
     
     setIsConfirmOpen(false); // Close the dialog
   };
+
+    function generateStaticMapUrl({
+                                      origin,
+                                      destination,
+                                      encodedPath,
+                                      coordinates,
+                                      apiKey,
+                                      size = "600x400",
+                                      mapType = "roadmap",
+                                  }: {
+        origin: [number, number];
+        destination: [number, number];
+        encodedPath: string;
+        coordinates: [number, number][];
+        apiKey: string;
+        size?: string;
+        mapType?: string;
+    }): string {
+        const lats = coordinates.map(c => c[1]);
+        const lngs = coordinates.map(c => c[0]);
+
+        const southWestLat = Math.min(...lats);
+        const southWestLng = Math.min(...lngs);
+        const northEastLat = Math.max(...lats);
+        const northEastLng = Math.max(...lngs);
+
+        const mapUrl = `https://maps.googleapis.com/maps/api/staticmap?size=${size}&maptype=${mapType}
+        &markers=color:green%7Clabel:O%7C${origin[1]},${origin[0]}
+        &markers=color:red%7Clabel:D%7C${destination[1]},${destination[0]}
+        &path=color:0x0000ff|weight:5|enc:${encodedPath}
+        &visible=${southWestLat},${southWestLng}|${northEastLat},${northEastLng}
+        &key=${apiKey}`.replace(/\s+/g, "");
+
+        return mapUrl;
+    }
+
+    const handlePrintDirections = () => {
+        if (!currentDirections || !hospital || !hospital.coordinates || !currentRoute?.geometry) return;
+
+        const [lng, lat] = hospital.coordinates;
+        const logoUrl = "/BrighamAndWomensLogo.png";
+
+        const pathCoords: [number, number][] = currentRoute.geometry.coordinates;
+        const origin = pathCoords[0];
+        const destination = pathCoords[pathCoords.length - 1];
+
+        const encodedPath = polyline.encode(
+            pathCoords.map(([lng, lat]) => [lat, lng])
+        );
+
+        const apiKey = import.meta.env.VITE_MAPS_API;
+        const mapUrl = generateStaticMapUrl({
+            origin: origin,
+            destination: destination,
+            encodedPath: encodedPath,
+            coordinates: pathCoords,
+            apiKey: apiKey,
+        });
+
+        const instructions = directionSteps.map((step) => step.instruction);
+
+        const printWindow = window.open("", "_blank");
+        if (printWindow) {
+            const printContent = `
+      <html>
+        <head>
+          <title>Directions</title>
+          <style>
+            body { font-family: Arial, sans-serif; margin: 20px; color: #333; }
+            .header { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }
+            .header img { height: 32px; width: auto; }
+            .header h2 { font-size: 20px; font-weight: bold; margin: 0; }
+            .map-capture { text-align: center; margin: 20px 0; }
+            .map-capture img { max-width: 90%; border: 1px solid #ccc; border-radius: 8px; }
+            .directions { margin-top: 24px; }
+            .directions p { margin: 8px 0; }
+            @media print { body { background: white; } .no-print { display: none; } }
+          </style>
+        </head>
+        <body>
+          <div class="header">
+            <img src="${logoUrl}" alt="Mass General Brigham Logo" />
+            <h2>Mass General Brigham Directions</h2>
+          </div>
+          <div class="map-capture">
+            <img src="${mapUrl}" alt="Map Snapshot" />
+          </div>
+          <div class="directions">
+            ${instructions
+                .map((step, index) => `<p><strong>Step ${index + 1}:</strong> ${step}</p>`)
+                .join("")}
+          </div>
+          <script>
+            function waitUntilImagesAreTrulyLoaded(callback, timeout = 5000) {
+              const start = Date.now();
+              function imagesLoaded() {
+                const imgs = document.querySelectorAll("img");
+                return Array.from(imgs).every(img => img.complete && img.naturalHeight > 0);
+              }
+              function check() {
+                if (imagesLoaded()) {
+                  callback();
+                } else if (Date.now() - start < timeout) {
+                  setTimeout(check, 100);
+                } else {
+                  console.warn("Images may not have fully loaded.");
+                  callback();
+                }
+              }
+              check();
+            }
+            waitUntilImagesAreTrulyLoaded(() => window.print());
+            window.addEventListener("afterprint", () => {
+              setTimeout(() => window.close(), 500);
+            });
+          </script>
+        </body>
+      </html>
+    `;
+            printWindow.document.write(printContent);
+            printWindow.document.close();
+        } else {
+            console.error("Unable to open the print window");
+        }
+    };
 
   // --- Audio Button Click Handler --- Use hook's function
   const handleAudioToggle = () => {
@@ -301,27 +427,15 @@ export function DirectionsCard({
         </Button>
 
         {/* Voice Selector Dropdown */}
-        <Select 
-          // Use hook handler
-          onValueChange={handleVoiceChange} 
-          // Use hook state
-          value={selectedVoiceURI}
-          // Use hook state
-          disabled={availableVoices.length === 0}
-        >
-          <SelectTrigger className="h-7 text-xs flex-grow min-w-0 w-auto px-2">
-            {/* Use hook state */}
-            <SelectValue placeholder={availableVoices.length > 0 ? "Default Voice" : "No voices available"} />
-          </SelectTrigger>
-          <SelectContent>
-            {/* Use hook state */}
-            {availableVoices.map((voice) => (
-              <SelectItem key={voice.voiceURI} value={voice.voiceURI} className="text-xs">
-                {voice.name} ({voice.lang})
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+          <Button
+              variant="outline"
+              size="sm"
+              className="h-7 text-xs flex-shrink-0"
+              onClick={handlePrintDirections}
+              disabled={isLoading || !!error || !currentDirections}
+          >
+              Print
+          </Button>
 
         {/* Navigation Button (no changes here) */}
         <AlertDialog open={isConfirmOpen} onOpenChange={setIsConfirmOpen}>
