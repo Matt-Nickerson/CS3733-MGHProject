@@ -72,7 +72,7 @@ export default function MiniDashboard() {
                         {['All', 'Patient Transport', 'Security Assistance', 'Medical Equipment', 'Language Services'].map((type) => (
                             <button
                                 key={type}
-                                onClick={() => setFilterType(type as enum)}
+                                onClick={() => setFilterType(type as any)}
                                 className={`px-4 py-2 rounded-md border ${filterType === type ? "bg-accent text-primary" : "bg-white text-primary"}`}
                             >
                                 {type}
