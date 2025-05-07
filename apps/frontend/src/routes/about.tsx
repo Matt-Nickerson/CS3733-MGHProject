@@ -22,7 +22,7 @@ const mattAlexProps = {
 
 const bobbyProps = {
     name: "Robert Branchaud",
-    position: "Scrum Master, Algos Dev",
+    position: "Scrum Master, Full Stack Dev",
     path: "/public/headshots/rbranchaud.jpg",
     quote: " \"If you only do what you can do, you'll never be more than who you are.\" - Master Shifu, Kung Fu Panda 3"
 }
@@ -43,7 +43,7 @@ const brandonProps = {
 
 const christianProps = {
     name: "Christian Dell'Anno",
-    position: "Assistant Lead, Front End Dev",
+    position: "Front End Dev",
     path: "/public/headshots/cdellanno.jpg",
     quote:" \"All you need is love. But a little chocolate now and then doesn't hurt.\" - Charles M. Schulz"
 }
@@ -58,7 +58,7 @@ const sahanaProps = {
 
 const maxProps = {
     name: "Max Inman",
-    position: "Documentation, Algorithms Dev",
+    position: "Assistant Lead, Full Stack Dev",
     path: "/public/headshots/minman.jpg",
     quote:"“It it what it is. Make the most of it.”- Grandpa\n",
 
@@ -66,7 +66,7 @@ const maxProps = {
 
 const madhavProps = {
     name: "Madhav Lodha",
-    position: "Assistant Lead, Back End Dev",
+    position: "Assistant Lead, Full Stack Dev",
     path: "/public/headshots/mlodha.jpg",
     quote:"\"Everything you’ve ever wanted is on the other side of fear.\"\n" +
         "- George Addair"
@@ -74,14 +74,14 @@ const madhavProps = {
 
 const mattNickersonProps = {
     name: "Matt Nickerson",
-    position: "Assistant Lead, Front End Dev",
+    position: "Assistant Lead, Full Stack Dev",
     path: "/public/headshots/mnickerson.jpg",
     quote:"\"I Don't Even Have Any Good Skills. You Know, Like Nunchuck Skills, Bow Hunting Skills, Computer Hacking Skills.\" - Napoleon Dynamite"
 }
 
 const kaylieProps = {
     name: "Kaylie Quach",
-    position: "Back End Dev",
+    position: "Full Stack Feature Dev",
     path: "/public/headshots/kquach.jpg",
     quote:" \"The gentleness that comes, not from the absence of violence, but despite the abundance of it.\" - Richard Siken"
 
@@ -89,7 +89,7 @@ const kaylieProps = {
 
 const willProps = {
     name: "William Schieffer",
-    position: "Product Manager, Front End Dev",
+    position: "Product Manager, Full Stack Dev, Documentation Analyst",
     path: "public/headshots/wschieffer.jpg",
     quote:"\"I swear I'm not commit farming I'm just stupid\" - Green Goblins"
 }
