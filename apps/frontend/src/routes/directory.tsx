@@ -306,7 +306,7 @@ const DirectoryPage: React.FC = () => {
 
     {/*the below two is used for the functionality of the voice command -- uses in buitl web speech API*/}
     const startVoiceRecognition = () => {
-        const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+        const SpeechRecognition = (window as Window).SpeechRecognition || (window as Window).webkitSpeechRecognition;
 
         if (!SpeechRecognition){
             alert("Speech recognition not supported in this browser.");
@@ -320,13 +320,14 @@ const DirectoryPage: React.FC = () => {
 
         alert("Click OK to start speaking");
 
-        recognition.onresult = (event: any) => {
+        recognition.onresult = (event: SpeechRecognitionEvent) => {
+            console.log(event);
             const spokenText = event.results[0][0].transcript;
             setChatInput(spokenText);
             handleChatFromVoice(spokenText);
         };
 
-        recognition.onerror = (event: any) => {
+        recognition.onerror = (event: SpeechRecognitionErrorEvent) => {
             console.error("Speech recognition error: ",event.error);
         };
 
