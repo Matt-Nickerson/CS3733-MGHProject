@@ -278,7 +278,7 @@ const DirectoryPage: React.FC = () => {
             <div className="min-h-screen bg-white flex flex-col">
 
                 <main className="flex-1 flex justify-center items-center">
-                    <div className="h-12 w-12 animate-spin rounded-full border-4 border-t-[#012D5A] border-gray-200" />
+                    <div className="h-12 w-12 animate-spin rounded-full border-4 border-t-primary border-gray-200" />
                 </main>
 
             </div>
@@ -351,7 +351,7 @@ const DirectoryPage: React.FC = () => {
                 <div className="fixed bottom-6 right-6 z-50">
                     <Button
                         onClick={() => setChatOpen(!chatOpen)}
-                        className="rounded-full p-4 bg-[#012D5A] hover:bg-[#01356A]"
+                        className="rounded-full p-4 bg-primary hover:bg-[#01356A]"
                     >
                         <Bot className="w-5 h-5 text-white" />
                     </Button>
@@ -510,7 +510,7 @@ const DirectoryPage: React.FC = () => {
                                             onChange={(e) => setSearchTerm(e.target.value)}
                                         />
                                     </div>
-                                    <Button type="submit" className="px-6 py-6 bg-[#012D5A] text-white rounded-r-lg">
+                                    <Button type="submit" className="px-6 py-6 bg-primary text-white rounded-r-lg">
                                         Search
                                     </Button>
                                 </div>
@@ -531,7 +531,7 @@ const DirectoryPage: React.FC = () => {
                                 transition={{ duration: 0.6 }}
                                 className="space-y-4"
                             >
-                                <h2 className="text-lg font-semibold text-[#012D5A]">
+                                <h2 className="text-lg font-semibold text-primary">
                                     Healthcare Services
                                 </h2>
                                 <Card className="max-h-[500px] overflow-y-auto shadow-sm">
@@ -590,7 +590,7 @@ const DirectoryPage: React.FC = () => {
 
                                     <div className="grid gap-8 md:grid-cols-2">
                                         <Card>
-                                            <CardHeader className="flex items-center gap-2">
+                                            <CardHeader className="flex flex-row gap-2">
                                                 <Phone className="w-5 h-5 text-muted-foreground" />
                                                 <h3 className="text-[#004170FF] font-semibold">Contact</h3>
                                             </CardHeader>
@@ -613,7 +613,7 @@ const DirectoryPage: React.FC = () => {
 
 
                                     <Card>
-                                        <CardHeader className="flex items-center gap-2">
+                                        <CardHeader className="flex flex-row gap-2">
                                             <MapPin className="w-5 h-5 text-muted-foreground" />
                                             <h3 className="text-[#004170FF] font-semibold">Location</h3>
                                         </CardHeader>
@@ -666,7 +666,7 @@ const DirectoryPage: React.FC = () => {
                                     {selectedDepartment.DepartmentServices.length > 0 && (
                                         <Card>
                                             <CardHeader>
-                                                <h4 className="text-lg font-medium text-[#012D5A]">
+                                                <h4 className="text-lg font-medium text-primary">
                                                     Services
                                                 </h4>
                                             </CardHeader>

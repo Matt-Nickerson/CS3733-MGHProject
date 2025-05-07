@@ -68,8 +68,7 @@ const madhavProps = {
     name: "Madhav Lodha",
     position: "Assistant Lead, Full Stack Dev",
     path: "/public/headshots/mlodha.jpg",
-    quote:"\"Everything you’ve ever wanted is on the other side of fear.\"\n" +
-        "- George Addair"
+    quote:"\" Tung Tung Sahur. \""
 }
 
 const mattNickersonProps = {
