@@ -43,7 +43,7 @@ const brandonProps = {
 
 const christianProps = {
     name: "Christian Dell'Anno",
-    position: "Assistant Lead, Front End Dev",
+    position: "Front End Dev",
     path: "/public/headshots/cdellanno.jpg",
     quote:" \"All you need is love. But a little chocolate now and then doesn't hurt.\" - Charles M. Schulz"
 }
