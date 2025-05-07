@@ -136,12 +136,13 @@ const DirectoryPage: React.FC = () => {
     const goToDirections = () => {
         const location = selectedDepartment?.Location[0];
         if (!location) return;
-        navigate("/floorplan", {
-            state: {
-                building: location.building.name,
-                destination: location.suite ?? "",
-            },
+        const queryParams = new URLSearchParams({
+            hospitalName: location.building.name,
+            destination: selectedDepartment.name,
+            driving: "true",
+            autoNavigate: "true",
         });
+        window.location.href = `/hospitalMap?${queryParams.toString()}`;
     };
 
     const { data: departmentsData, isLoading } = useQuery(
@@ -247,12 +248,16 @@ const DirectoryPage: React.FC = () => {
                     const buildingName = d.Location[0]?.building.name.trim().toLowerCase();
                     return deptName === normalizedName && buildingName === normalizedBuilding;
                 }) ?? null;
-                navigate("/hospitalMap", {
-                    state: {
-                        building: matchedDepartment?.Location[0]?.building.name,
-                        destination: matchedDepartment?.Location[0]?.suite || "",
-                    },
-                });
+                if (matchedDepartment) {
+                    setSelectedDepartment(matchedDepartment);
+                    const queryParams = new URLSearchParams({
+                        hospitalName: matchedDepartment.Location[0].building.name,
+                        destination: matchedDepartment.name,
+                        driving: "true",
+                        autoNavigate: "true",
+                    });
+                    window.location.href = `/hospitalMap?${queryParams.toString()}`;
+                }
                 setPendingLocationRequest(false);
             }
         } catch (err) {
@@ -624,12 +629,13 @@ const DirectoryPage: React.FC = () => {
                                                 <Button
                                                     variant="outline"
                                                     onClick={() => {
-                                                        navigate("/floorplan", {
-                                                            state: {
-                                                                building: selectedDepartment?.Location[0]?.building.name,
-                                                                destination: selectedDepartment?.Location[0]?.suite || "",
-                                                            },
+                                                        const queryParams = new URLSearchParams({
+                                                            hospitalName: selectedDepartment.Location[0].building.name,
+                                                            destination: selectedDepartment.name,
+                                                            driving: "true",
+                                                            autoNavigate: "true",
                                                         });
+                                                        window.location.href = `/hospitalMap?${queryParams.toString()}`;
                                                     }}
                                                     className="bg-[#004170FF] text-white hover:bg-chart-4 hover:text-white hover:border hover:border-[#004170FF] self-start"
                                                 >

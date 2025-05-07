@@ -4,6 +4,7 @@ import { useState, useCallback, useRef, useEffect } from "react"
 import { SidebarContainer } from "@/components/map/Layout"
 import { MapProvider, useMap } from "../contexts/MapContext"
 import { MapErrorBoundary } from "@/components/map/MapErrorBoundary"
+import { useLocation } from "react-router-dom";
 import type { Hospital } from "@/types/hospital"
 import {
   LAYOUT_DIMENSIONS,
@@ -46,6 +47,7 @@ function AppContent() {
   const [newDriving, setNewDriving] = useState(false);
   const [newHospital, setNewHospital] = useState<Hospital | undefined>(undefined);
   const [isIndoorPathAvailable, setIsIndoorPathAvailable] = useState(false);
+  const location = useLocation();
 
   // State to track which indoor segment is active
   const [activeIndoorNodes, setActiveIndoorNodes] = useState<pNodeZT[] | null>(null);
@@ -223,19 +225,19 @@ function AppContent() {
 
       if (search.data && form.building?.name && routeCoordsAreReady) {
           console.log("Processing search data...");
-          
+
           if (allRoutes && allRoutes.length > 0 && search.data.path.toParking.length > 0) {
               try {
                   const outdoorRoute = allRoutes.find(r => r.isActive) || allRoutes[0];
                   const outdoorCoords = outdoorRoute.geometry.coordinates;
                   const indoorCoords = search.data.path.toParking.map(n => [n.longitude, n.latitude]);
-                  
+
                   const bounds = new mapboxgl.LngLatBounds();
-                  
+
                   [...outdoorCoords, ...indoorCoords].forEach(coord => {
                       bounds.extend(coord as [number, number]);
                   });
-                  
+
                   // Only fit bounds if NOT currently focused on the indoor department view
                   if (activeIndoorType !== 'department' && mapInstance && !mapInstance._removed) {
                       mapInstance.fitBounds(bounds, {
@@ -243,7 +245,7 @@ function AppContent() {
                           pitch: ROUTE_FIT_BOUNDS_OPTIONS.pitch,
                           duration: ROUTE_FIT_BOUNDS_OPTIONS.duration,
                       });
-                      
+
                       console.log("Map fitted to combined route bounds (skipped if indoor type was 'department')");
                   } else if (activeIndoorType === 'department') {
                       console.log("Skipped fitting map bounds because activeIndoorType is 'department'.")
@@ -274,7 +276,7 @@ function AppContent() {
     } else if (activeIndoorType === 'parking' && search.data?.path?.toParking) {
         console.log("[Auto Update Effect] Updating activeIndoorNodes for 'parking' mode.");
         setActiveIndoorNodes(search.data.path.toParking);
-    } 
+    }
     // If activeIndoorType is null or search data is missing, activeIndoorNodes won't be updated here,
     // relying on the button clicks to set it initially.
   }, [search.data, activeIndoorType]); // Watch for changes in search results and the active mode
@@ -295,13 +297,46 @@ function AppContent() {
     }
   }, [activeTab, selectedLocation, isIndoorPathAvailable, search.isLoading, search.error]);
 
-  const fitToBounds = useCallback((coords: ([number, number] | mapboxgl.LngLatLike)[]) => {
+  const hasProcessedAutoNav = useRef(false);
+  useEffect(() => {
+      if (hasProcessedAutoNav.current) return;
+      const query = new URLSearchParams(window.location.search);
+      const state = {
+          hospitalName: query.get("hospitalName") ?? undefined,
+          destination: query.get("destination") ?? undefined,
+          driving: query.get("driving") === "true",
+          autoNavigate: query.get("autoNavigate") === "true",
+      };
+      if (!state?.autoNavigate || processedHospitals.length === 0) return;
+      const matchedHospital = processedHospitals.find(
+          h => h.name.toLowerCase() === state.hospitalName?.toLowerCase()
+      );
+      if (matchedHospital) {
+          setNewHospital(matchedHospital);
+          setSelectedLocation(matchedHospital);
+          setNewDriving(state.driving ?? false);
+          if (state.destination?.trim()) {
+              setNewDepartment(state.destination.trim());
+          }
+          setActiveTab("directions");
+          getCurrentPosition();
+          setTimeout(() => {
+              if (mapInstance && !mapInstance._removed) {
+                  mapInstance.resize();
+                   mapInstance.jumpTo({ center: matchedHospital.coordinates, zoom: 16 });
+              }
+          }, 300);
+          hasProcessedAutoNav.current = true;
+      }
+    }, [location.state, processedHospitals, mapInstance]);
+
+    const fitToBounds = useCallback((coords: ([number, number] | mapboxgl.LngLatLike)[]) => {
     if (!mapInstance || mapInstance._removed || coords.length === 0) return;
-    
+
     try {
       const bounds = new mapboxgl.LngLatBounds();
       coords.forEach(coord => bounds.extend(coord as mapboxgl.LngLatLike));
-      
+
       mapInstance.fitBounds(bounds, {
         padding: ROUTE_FIT_BOUNDS_OPTIONS.padding,
         pitch: mapInstance.getPitch(),
@@ -312,15 +347,15 @@ function AppContent() {
       console.error("Error fitting bounds:", error);
     }
   }, [mapInstance]);
-  
+
   const handleGoToParkingClick = useCallback(() => {
     if (isIndoorPathAvailable && search.data?.path?.toParking) {
       const parkingNodes = search.data.path.toParking;
       const parkingLocationNode = parkingNodes[parkingNodes.length - 1];
-      
+
       if (parkingLocationNode?.longitude && parkingLocationNode?.latitude) {
           const parkingCoords: [number, number] = [parkingLocationNode.longitude, parkingLocationNode.latitude];
-          
+
           // Set active state for parking path
           setActiveIndoorNodes(parkingNodes);
           setActiveIndoorType('parking');
@@ -331,7 +366,7 @@ function AppContent() {
               speed: DEFAULT_FLY_TO_OPTIONS.speed,
               curve: DEFAULT_FLY_TO_OPTIONS.curve,
           });
-          
+
           toast.info("Focusing on parking location", { icon: <ParkingSquare className="h-4 w-4" /> });
       } else {
           toast.error("Parking location coordinates not found.");
@@ -340,13 +375,13 @@ function AppContent() {
       toast.error("Indoor path data (including parking) is not available.");
     }
   }, [isIndoorPathAvailable, search.data, mapInstance, flyTo]);
-  
+
   const handleIndoorNavigationClick = useCallback(() => {
     if (selectedLocation?.coordinates && search.data?.path?.toDepartment) {
       // Set active state for department path
       setActiveIndoorNodes(search.data.path.toDepartment);
       setActiveIndoorType('department');
-      
+
       // Existing flyTo logic
       const hospitalId = selectedLocation.id;
       const specificView = HOSPITAL_SPECIFIC_VIEWS[hospitalId] || {};
@@ -367,9 +402,9 @@ function AppContent() {
             console.error("Error calculating bearing for indoor flyTo:", error);
           }
       }
-      
+
       flyTo(targetCenter as [number, number], flyToOptions.zoom, flyToOptions);
-      
+
       toast.info(`Focusing on indoor view for ${selectedLocation.name}`, { icon: <Footprints className="h-4 w-4" /> });
     } else if (!selectedLocation) {
       toast.error("Please select a hospital first.");
