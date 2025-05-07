@@ -125,6 +125,7 @@ function AppContent() {
 
   const handleViewDirections = useCallback((hospital: Hospital) => {
     setSelectedLocation(hospital);
+    setNewHospital(hospital);
     setPopupLocation(null);
     setAnimatingMarkerId(null);
     setActiveTab("directions");
