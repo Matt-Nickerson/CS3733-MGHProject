@@ -112,7 +112,7 @@ const Landing: React.FC = () => {
                 </div>
 
                 <div className="relative z-30 grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-6xl mx-auto pt-25">
-                    <a href="/FloorPlan">
+                    <a href="/hospitalMap">
                     <Card className="bg-white shadow-lg flex flex-col h-full pb-0
                                     hover:outline-solid hover:outline-[#012D5A] hover:outline-5">
                         <CardHeader className="pb-4">
