@@ -68,6 +68,7 @@ export default function MiniDashboard() {
                 </CardHeader>
                 <CardContent>
                     <div className="flex gap-2 mb-4">
+
                         {['All', 'Patient Transport', 'Security Assistance', 'Medical Equipment', 'Language Services'].map((type) => (
                             <button
                                 key={type}
