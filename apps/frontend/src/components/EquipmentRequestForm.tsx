@@ -94,7 +94,7 @@ export default function EquipmentRequestForm({onFormSubmit, onSuccess, defaultVa
         <div className="">
             <div className="text-center">
                 <h2 className="text-3xl font-bold text-[#012D5A] mb-2">Equipment Service Request</h2>
-                <p className="text-sm text-gray-600">Created by Will and Christan</p>
+                <p className="text-sm text-gray-600">Created by Will and Christian</p>
             </div>
 
             <Form {...form}>

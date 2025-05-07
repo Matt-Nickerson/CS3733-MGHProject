@@ -36,6 +36,7 @@ export function createCustomLayer(
 
     let scene: THREE.Scene | null = null;
     let camera: THREE.Camera | null = null;
+    let endNodeMarker: THREE.Group<THREE.Object3DEventMap> | null = null;
     let renderer: THREE.WebGLRenderer | null = null;
     // Ensure this is the Set definition
     const disposables: Set<THREE.Object3D | THREE.Material | THREE.BufferGeometry | THREE.Texture | THREE.Light> = new Set(); 
@@ -56,34 +57,34 @@ export function createCustomLayer(
         const loader = new GLTFLoader();
         const gltf = await loader.loadAsync(path);
         
-        // Revert to Mapbox default building color/opacity
-        const targetColor = new THREE.Color('#aac7e9'); 
-        const targetOpacity = 0.8;
+        // // Revert to Mapbox default building color/opacity
+        // const targetColor = new THREE.Color('#aac7e9');
+        // const targetOpacity = 0.8;
 
-        // Traverse and update materials after loading
-        gltf.scene.traverse((object) => {
-            if ((object as THREE.Mesh).isMesh) {
-                const mesh = object as THREE.Mesh;
-                if (mesh.material) {
-                    const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-                    materials.forEach(mat => {
-                        if (mat instanceof THREE.Material) {
-                            if (!pathRelatedDisposables.has(mat)) {
-                                pathRelatedDisposables.add(mat);
-                            }
-                            // mat.color.set(targetColor);
-                            mat.opacity = 0.6;
-                            // Ensure transparency is enabled for opacity to work
-                            mat.transparent = true;
-                            mat.needsUpdate = true;
-                        }
-                    });
-                }
-                if (mesh.geometry && !pathRelatedDisposables.has(mesh.geometry)) {
-                     pathRelatedDisposables.add(mesh.geometry);
-                }
-            }
-        });
+        // // Traverse and update materials after loading
+        // gltf.scene.traverse((object) => {
+        //     if ((object as THREE.Mesh).isMesh) {
+        //         const mesh = object as THREE.Mesh;
+        //         if (mesh.material) {
+        //             const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+        //             materials.forEach(mat => {
+        //                 if (mat instanceof THREE.Material) {
+        //                     if (!pathRelatedDisposables.has(mat)) {
+        //                         pathRelatedDisposables.add(mat);
+        //                     }
+        //                     // mat.color.set(targetColor);
+        //                     mat.opacity = 0.6;
+        //                     // Ensure transparency is enabled for opacity to work
+        //                     mat.transparent = true;
+        //                     mat.needsUpdate = true;
+        //                 }
+        //             });
+        //         }
+        //         if (mesh.geometry && !pathRelatedDisposables.has(mesh.geometry)) {
+        //              pathRelatedDisposables.add(mesh.geometry);
+        //         }
+        //     }
+        // });
         return gltf.scene;
     }
 
@@ -114,18 +115,19 @@ export function createCustomLayer(
             scene.scale.multiply(new THREE.Vector3(1, 1, -1));
 
             // create lights
-            const directionalLight = new THREE.DirectionalLight(0xffffff, 0.2);
-            directionalLight.position.set(0, 70, 100).normalize();
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 12);
+            directionalLight.position.set(0, 70, 100);
             scene.add(directionalLight);
             disposables.add(directionalLight); // Track light
 
-            const ambientLight = new THREE.AmbientLight(0xffffff, 6.5);
+            const ambientLight = new THREE.AmbientLight(0xffffff, 1);
             scene.add(ambientLight);
             disposables.add(ambientLight); // Track light
 
             // Declare variables needed later at this scope
             const sceneOriginMercator = MercatorCoordinate.fromLngLat(attributes.sceneCoords);
             const buildingMask = await loadModel(attributes.buildingMaskPath); // Load mask model
+            endNodeMarker = await loadModel("/endStar.gltf"); // load end node model
 
             // --- Create materials (use LineMaterial) ---
             pathLineMaterial = new LineMaterial({
@@ -148,12 +150,14 @@ export function createCustomLayer(
             pathRelatedDisposables.add(pathLineMaterial);
             disposables.add(pathLineMaterial);
 
+
+
             // --- START NEW PATH LOGIC using indoorPathNodes ---
             if (initialIndoorPathNodes && initialIndoorPathNodes.length > 0) {
                 console.log(`[createCustomLayer] Creating 3D path with ${initialIndoorPathNodes.length} nodes`);
                 
                 // Load models needed for path (start/end)
-                const endNodeMarker = await loadModel("/endStar.gltf");
+
 
                 // Collect points for path
                 const points = [];
@@ -163,7 +167,7 @@ export function createCustomLayer(
                     const node = initialIndoorPathNodes[i];
                     const nodeMercator = MercatorCoordinate.fromLngLat([node.longitude, node.latitude]);
                 const dNode = calcMeterOffset(nodeMercator, sceneOriginMercator);
-                    const nodeYPosition = 1 + (node.floor - 1) * attributes.floorHeight;
+                    const nodeYPosition = 3 + (node.floor - 1) * attributes.floorHeight;
 
                     // Create a point for this node
                     const point = new THREE.Vector3(dNode.dEastMeter, nodeYPosition, dNode.dNorthMeter);
@@ -312,7 +316,7 @@ export function createCustomLayer(
                 const offset = calcMeterOffset(nodeMercator, sceneOriginMercator);
                 rawPoints.push(new THREE.Vector3(
                     offset.dEastMeter,
-                        1 + (initialIndoorPathNodes[i].floor - 1) * attributes.floorHeight,
+                        3 + (initialIndoorPathNodes[i].floor - 1) * attributes.floorHeight,
                     offset.dNorthMeter
                 ));
                 }
@@ -384,14 +388,14 @@ export function createCustomLayer(
                 elevatorMarker.position.copy(pos).add(new THREE.Vector3(0, 2, 0));
                 
                 // Make the elevator marker pulsate and rotate slightly for better 3D visibility
-                const pulseScale = 1 + 0.4 * Math.sin(Date.now() * 0.006); // Increased amplitude and frequency
+                const pulseScale = 1.5 + 0.27 * Math.sin(Date.now() * 0.006); // Increased amplitude and frequency
                 elevatorMarker.scale.set(pulseScale, pulseScale, pulseScale);
                 
                 // Add a slow rotation to emphasize 3D nature
                 elevatorMarker.rotation.y += 0.02;
                 
                 // Make the sphere pulsate more dramatically
-                const spherePulse = 1 + 0.3 * Math.sin(Date.now() * 0.004); // Increased amplitude and frequency
+                const spherePulse = 1.5 + 0.27 * Math.sin(Date.now() * 0.004); // Increased amplitude and frequency
                 pathMarker.scale.set(spherePulse, spherePulse, spherePulse);
 
                 // Request next frame only if the layer is still active
@@ -469,7 +473,7 @@ export function createCustomLayer(
 
         // --- Render: Draw the THREE.js scene ---
         render: (gl: WebGLRenderingContext, matrix: number[]) => {
-            if (!scene || !camera || !renderer) return;
+            if (!scene || !camera || !renderer || !endNodeMarker) return;
 
             // Update resolution every frame - critical for LineMaterial
             if (pathLineMaterial && renderer) {
@@ -495,6 +499,9 @@ export function createCustomLayer(
                 .scale(new THREE.Vector3(sceneTransform.scale, -sceneTransform.scale, sceneTransform.scale));
 
             camera.projectionMatrix = m.multiply(l);
+
+            endNodeMarker.rotateY(0.01);
+
             renderer.resetState();
             renderer.render(scene, camera);
             map.triggerRepaint(); // Important: Request Mapbox redraw
