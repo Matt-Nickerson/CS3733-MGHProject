@@ -52,8 +52,7 @@ const sahanaProps = {
     name: "Sahana Gokulakrishnan",
     position: "Product Owner, Front End Dev",
     path: "/public/headshots/sgokulakrishnan.jpg",
-    quote: "\"Hakuna Matata! It means no worries for the rest of your days.\"\n" +
-        "- Timon & Pumbaa, The Lion King"
+    quote: "\"SCRUM-200 Complete Soft Eng!\" - Jira Backlog Team G "
 }
 
 const maxProps = {
