@@ -98,6 +98,9 @@ export const csvImportRouter = t.router({
               case "Faulkner Hospital":
                 buildingId = 4;
                 break;
+              case "Main Campus":
+                buildingId = 5;
+                break;
             }
 
             const building = await tx.building.create({
@@ -156,13 +159,16 @@ export const csvImportRouter = t.router({
                   outside: record["Node Outside"].toLowerCase() === "true",
                 },
               });
-              nodeMapping.set(record["Node ID"] || String(node.id), node.id);
+              const nodeIdKey = record["Node ID"]?.trim();
+              if (nodeIdKey) {
+                nodeMapping.set(nodeIdKey, node.id);
+              }
             }
           }
 
           for (const record of validatedData) {
             const buildingId = buildingMapping.get(record["Building Name"]);
-            const nodeId = nodeMapping.get(record["Node ID"] || "");
+            const nodeId = nodeMapping.get(record["Node ID"]?.trim() || "");
             const departmentId = departmentMapping.get(
               record["Department Name"],
             );
@@ -180,40 +186,48 @@ export const csvImportRouter = t.router({
             }
           }
 
+          const createdEdges = new Set<string>();
           for (const record of validatedData) {
-            const fromEdges = record["From Edges"]
-              .split(",")
-              .map((id) => id.trim())
-              .filter(Boolean);
-
-            const toEdges = record["To Edges"]
-              .split(",")
-              .map((id) => id.trim())
-              .filter(Boolean);
-
-            const currentNodeId = nodeMapping.get(record["Node ID"] || "");
+            const currentNodeId = nodeMapping.get(
+              record["Node ID"]?.trim() || "",
+            );
             if (currentNodeId) {
+              const fromEdges = Array.from(
+                new Set(
+                  record["From Edges"]
+                    ?.split(",")
+                    .map((id) => id.trim())
+                    .filter(Boolean) || [],
+                ),
+              );
+              const toEdges = Array.from(
+                new Set(
+                  record["To Edges"]
+                    ?.split(",")
+                    .map((id) => id.trim())
+                    .filter(Boolean) || [],
+                ),
+              );
+
               for (const toEdgeId of fromEdges) {
                 const mappedToId = nodeMapping.get(toEdgeId);
-                if (mappedToId) {
+                const edgeKey = `${currentNodeId}->${mappedToId}`;
+                if (mappedToId && !createdEdges.has(edgeKey)) {
                   await tx.edge.create({
-                    data: {
-                      fromNodeId: currentNodeId,
-                      toNodeId: mappedToId,
-                    },
+                    data: { fromNodeId: currentNodeId, toNodeId: mappedToId },
                   });
+                  createdEdges.add(edgeKey);
                 }
               }
 
               for (const fromEdgeId of toEdges) {
                 const mappedFromId = nodeMapping.get(fromEdgeId);
-                if (mappedFromId) {
+                const edgeKey = `${mappedFromId}->${currentNodeId}`;
+                if (mappedFromId && !createdEdges.has(edgeKey)) {
                   await tx.edge.create({
-                    data: {
-                      fromNodeId: mappedFromId,
-                      toNodeId: currentNodeId,
-                    },
+                    data: { fromNodeId: mappedFromId, toNodeId: currentNodeId },
                   });
+                  createdEdges.add(edgeKey);
                 }
               }
             }
