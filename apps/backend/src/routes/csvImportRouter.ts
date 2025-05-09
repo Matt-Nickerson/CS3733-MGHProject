@@ -116,10 +116,13 @@ export const csvImportRouter = t.router({
 
           const uniqueDepartments = new Map<string, CSVRecord>();
           for (const record of validatedData) {
-            uniqueDepartments.set(record["Department Name"], record);
+            if (!record["Department Name"]) continue;
+
+            const key = `${record["Department Name"].trim().toLowerCase()}|${record["Building Name"].trim().toLowerCase()}|${record.Floor.trim()}|${record.Suite?.trim() || ""}`;
+            uniqueDepartments.set(key, record);
           }
 
-          for (const [_, record] of uniqueDepartments) {
+          for (const [key, record] of uniqueDepartments) {
             const department = await tx.department.create({
               data: {
                 name: record["Department Name"],
@@ -127,7 +130,7 @@ export const csvImportRouter = t.router({
                 description: record["Department Description"] || null,
               },
             });
-            departmentMapping.set(record["Department Name"], department.id);
+            departmentMapping.set(key, department.id);
           }
 
           const uniqueServices = new Set<string>();
@@ -169,9 +172,8 @@ export const csvImportRouter = t.router({
           for (const record of validatedData) {
             const buildingId = buildingMapping.get(record["Building Name"]);
             const nodeId = nodeMapping.get(record["Node ID"]?.trim() || "");
-            const departmentId = departmentMapping.get(
-              record["Department Name"],
-            );
+            const deptKey = `${record["Department Name"].trim().toLowerCase()}|${record["Building Name"].trim().toLowerCase()}|${record.Floor.trim()}|${record.Suite?.trim() || ""}`;
+            const departmentId = departmentMapping.get(deptKey);
 
             if (buildingId) {
               await tx.location.create({
